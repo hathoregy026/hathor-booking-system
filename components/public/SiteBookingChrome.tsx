@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { BookingModalProvider } from "@/components/booking/BookingModalProvider";
 import { SiteFloatingActions } from "@/components/public/SiteFloatingActions";
+import { MetaVisitorFirstStep } from "@/components/public/MetaVisitorFirstStep";
 import { SelectionPanel } from "@/components/selection/FavoritesPanel";
 import { CurrencyProvider } from "@/components/public/CurrencyProvider";
 
@@ -16,6 +17,8 @@ export function SiteBookingChrome({ children }: { children: ReactNode }) {
       <BookingModalProvider>
         {children}
         <SiteFloatingActions />
+        {/* Meta ad visitors only: a WhatsApp / "email me dates" first step. */}
+        <MetaVisitorFirstStep />
         {/* One host for the selection sheet — every route, public and standalone. */}
         <SelectionPanel />
       </BookingModalProvider>
