@@ -1,5 +1,6 @@
 import { trackGaEvent } from "@/lib/ga-browser";
 import { trackMetaEvent } from "@/lib/meta-pixel";
+import { trackOpenAiLead } from "@/lib/openai-pixel";
 
 /*
  * A booking request counts as a conversion exactly once: the journey marks the
@@ -31,6 +32,8 @@ export function rememberBookingConversion(bookingId: string, valueCents: number 
   const params: Record<string, string | number> = { currency: currency || "USD", content_name: "booking_request" };
   if (typeof valueCents === "number" && valueCents > 0) params.value = Math.round(valueCents) / 100;
   trackMetaEvent("Purchase", params, bookingId);
+  /* ChatGPT ads count the request as a reservation enquiry, once per booking id. */
+  trackOpenAiLead(bookingId, valueCents, currency || "USD");
 }
 
 function alreadySent(bookingId: string): boolean {

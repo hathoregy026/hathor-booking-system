@@ -10,6 +10,7 @@ import {
 import { SiteStructuredData } from "@/components/seo/SiteStructuredData";
 import { LeadTracking } from "@/components/analytics/LeadTracking";
 import { getMetaPixelBootScript } from "@/lib/meta-pixel";
+import { getOpenAiPixelBootScript } from "@/lib/openai-pixel";
 import { TEMPORARY_DEPLOYMENT_ROBOTS } from "@/lib/temporary-deployment-seo";
 import { SEO_SITE_ORIGIN } from "@/lib/seo/site";
 import {
@@ -201,6 +202,17 @@ gtag('js', new Date());
           <script
             dangerouslySetInnerHTML={{
               __html: getMetaPixelBootScript(),
+            }}
+          />
+        ) : null}
+        {/*
+          ChatGPT ads Measurement Pixel ("Hathor website") — same rules as the
+          Meta pixel: hathorcruise.com only, never on staff pages or token links.
+        */}
+        {META_PIXEL_ENABLED ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: getOpenAiPixelBootScript(),
             }}
           />
         ) : null}

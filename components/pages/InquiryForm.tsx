@@ -7,6 +7,7 @@ import { InquiryVerification } from "@/components/pages/InquiryVerification";
 import "./InquiryForm.css";
 import { trackGaEvent } from "@/lib/ga-browser";
 import { newMetaEventId, trackMetaEvent } from "@/lib/meta-pixel";
+import { trackOpenAiLead } from "@/lib/openai-pixel";
 import { readAttribution } from "@/lib/ad-attribution";
 import type { InquiryPayload } from "@/lib/inquiry-email";
 import {
@@ -162,6 +163,7 @@ export function InquiryForm({
       trackGaEvent("generate_lead", { lead_type: type });
       trackGaEvent(type === "charter" ? "charter_form_success" : "contact_form_success", { lead_type: type });
       trackMetaEvent("Lead", { content_name: type }, metaEventId);
+      trackOpenAiLead(metaEventId);
       form.reset();
     } catch (error) {
       setState("error");
