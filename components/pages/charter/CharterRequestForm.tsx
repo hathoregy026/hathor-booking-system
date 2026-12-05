@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { trackGaEvent } from "@/lib/ga-browser";
 import { newMetaEventId, trackMetaEvent } from "@/lib/meta-pixel";
+import { trackOpenAiLead } from "@/lib/openai-pixel";
 import { readAttribution } from "@/lib/ad-attribution";
 import type { InquiryPayload } from "@/lib/inquiry-email";
 import { CHARTER_PRIVATE } from "@/lib/charter-private-content";
@@ -202,6 +203,7 @@ export function CharterRequestForm({
       trackGaEvent("generate_lead", { lead_type: "charter" });
       trackGaEvent("charter_form_success", { lead_type: "charter" });
       trackMetaEvent("Lead", { content_name: "charter" }, metaEventId);
+      trackOpenAiLead(metaEventId);
       form.reset();
     } catch (error) {
       setState("error");

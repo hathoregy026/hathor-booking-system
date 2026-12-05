@@ -1,4 +1,5 @@
 import { forwardEventToMeta } from "@/lib/meta-pixel";
+import { forwardEventToOpenAi } from "@/lib/openai-pixel";
 
 type GtagFn = (...args: unknown[]) => void;
 
@@ -17,6 +18,7 @@ export function trackGaEvent(
 ): void {
   if (!EVENT_NAME.test(name)) return;
   forwardEventToMeta(name);
+  forwardEventToOpenAi(name);
   try {
     const gtag = getGtag();
     if (!gtag) return;

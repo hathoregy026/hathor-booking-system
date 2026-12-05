@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { captureAttribution, readAttribution } from "@/lib/ad-attribution";
 import { trackGaEvent } from "@/lib/ga-browser";
 import { trackMetaEvent } from "@/lib/meta-pixel";
+import { trackOpenAiEvent } from "@/lib/openai-pixel";
 
 /*
  * Site-wide lead signals for Google Analytics (and the Google Ads goals that
@@ -51,6 +52,7 @@ export function LeadTracking() {
     captureAttribution();
     /* One Meta page view per route; skipped on staff pages and token links. */
     trackMetaEvent("PageView");
+    trackOpenAiEvent("page_viewed", { type: "contents" });
   }, [pathname]);
 
   useEffect(() => {
