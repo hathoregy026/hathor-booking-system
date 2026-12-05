@@ -33,6 +33,10 @@ type InquiryFormProps = {
   showCharterFields?: boolean;
   className?: string;
   submitClassName?: string;
+  /** Text the message box starts with; the guest can change it. */
+  defaultMessage?: string;
+  /** Called once the message is sent; the host shows its own thank-you instead of the popup. */
+  onSent?: () => void;
 };
 
 type FormState = "idle" | "submitting" | "success" | "error";
@@ -53,6 +57,8 @@ export function InquiryForm({
   showCharterFields = false,
   className,
   submitClassName = "btn btn-primary",
+  defaultMessage,
+  onSent,
 }: InquiryFormProps) {
   const locale = usePublicLocale();
   const t = INQUIRY_FORM_COPY[locale];
@@ -80,7 +86,7 @@ export function InquiryForm({
   const titleId = useId();
 
   useEffect(() => {
-    if (state !== "success" || type !== "contact") return;
+    if (state !== "success" || type !== "contact" || onSent) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -96,7 +102,7 @@ export function InquiryForm({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [state, type]);
+  }, [state, type, onSent]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -165,6 +171,7 @@ export function InquiryForm({
       trackMetaEvent("Lead", { content_name: type }, metaEventId);
       trackOpenAiLead(metaEventId);
       form.reset();
+      onSent?.();
     } catch (error) {
       setState("error");
       setErrorMessage(sendFailureIn(locale, error, t.unableToSend));
@@ -175,7 +182,7 @@ export function InquiryForm({
   }
 
   const contactSuccessPopup =
-    type === "contact" && state === "success" && portalReady
+    type === "contact" && state === "success" && portalReady && !onSent
       ? createPortal(
           <div
             className="contact-success-popup"
@@ -394,6 +401,7 @@ export function InquiryForm({
               required
               minLength={3}
               maxLength={4000}
+              defaultValue={defaultMessage}
             />
           </div>
 
