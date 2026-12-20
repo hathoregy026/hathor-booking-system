@@ -1,14 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { bookingQuery } from "@/lib/booking-database";
 import { isCustomDomainLive } from "@/lib/public-url";
-import { META_PIXEL_ID } from "@/lib/meta-pixel";
 
 // The first recorded receipt owns the conversion forever. Later instalments
 // and refunds have their own ledger IDs and never create another sale.
 export const claimPayments = `WITH eligible AS (
  SELECT p.id, p."bookingId", p.kind, p."amountCents", p.currency, p."receivedAt",
  b.attribution->>'gaClient' AS client,
- coalesce(b.attribution->'campaign', b.attribution->'last') AS touch,
  CASE WHEN p.kind='REFUND' THEN 'refund'
  WHEN EXISTS (SELECT 1 FROM "BookingPayment" prev WHERE prev."bookingId"=p."bookingId"
    AND prev.kind='RECEIPT' AND prev."amountCents">0
@@ -27,8 +25,7 @@ export const claimPayments = `WITH eligible AS (
  AND (e.event='purchase' OR EXISTS (
  SELECT 1 FROM "BookingPayment" first_p JOIN hathor_reporting.delivery prior ON prior.payment=first_p.id
  WHERE first_p."bookingId"=e."bookingId" AND first_p.kind='RECEIPT' AND prior.sent IS NOT NULL AND prior.destination='ga'))
- AND ((d.destination='ga' AND e.client IS NOT NULL) OR
- (d.destination='meta' AND e.event='purchase' AND e.touch->>'fbclid' ~ '^[A-Za-z0-9_-]{1,200}$'))
+ AND d.destination='ga' AND e.client IS NOT NULL
  ORDER BY e."receivedAt", e.id, d.destination LIMIT 8
 ), claimed AS (
  INSERT INTO hathor_reporting.delivery AS dl (payment, destination, lease)
@@ -40,8 +37,8 @@ export const claimPayments = `WITH eligible AS (
 
 export type PaymentEvent = {
   id: string; bookingId: string; amountCents: number; currency: string; receivedAt: Date;
-  client: string; touch: { fbclid: string; ts: number };
-  event: "purchase" | "refund" | "balance_payment"; destination: "ga" | "meta";
+  client: string;
+  event: "purchase" | "refund" | "balance_payment"; destination: "ga";
 };
 
 export function gaPayment(p: PaymentEvent) {
@@ -55,31 +52,18 @@ export function gaPayment(p: PaymentEvent) {
 }
 
 async function deliver(p: PaymentEvent) {
-  const meta = p.destination === "meta";
-  const url = new URL(meta
-    ? "https://graph.facebook.com/v21.0/" + (process.env.META_PIXEL_ID?.trim() || META_PIXEL_ID) + "/events"
-    : "https://www.google-analytics.com/mp/collect");
-  if (!meta) {
-    url.searchParams.set("measurement_id", "G-XH35BQ76FN");
-    url.searchParams.set("api_secret", process.env.GA_MEASUREMENT_PROTOCOL_API_SECRET!.trim());
-  }
-  const body = meta ? {
-    access_token: process.env.META_CAPI_ACCESS_TOKEN?.trim(),
-    data: [{ event_name: "Purchase", event_id: "paid-" + p.bookingId,
-      event_time: Math.floor(p.receivedAt.getTime()/1000), action_source: "system_generated",
-      user_data: { fbc: "fb.1." + p.touch.ts + "." + p.touch.fbclid },
-      custom_data: { currency: p.currency, value: p.amountCents / 100 },
-    }],
-  } : gaPayment(p);
+  const url = new URL("https://www.google-analytics.com/mp/collect");
+  url.searchParams.set("measurement_id", "G-XH35BQ76FN");
+  url.searchParams.set("api_secret", process.env.GA_MEASUREMENT_PROTOCOL_API_SECRET!.trim());
+  const body = gaPayment(p);
   const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body), signal: AbortSignal.timeout(6000), redirect: "error", cache: "no-store" });
-  return response.ok && (!meta || (await response.json()).events_received === 1);
+  return response.ok;
 }
 
 export async function publishPayments() {
   const destinations = [];
   if (process.env.GA_MEASUREMENT_PROTOCOL_API_SECRET?.trim()) destinations.push("ga");
-  if (process.env.META_CAPI_ACCESS_TOKEN?.trim()) destinations.push("meta");
   if (!isCustomDomainLive() || process.env.VERCEL_ENV !== "production" ||
     process.env.PAID_TRACKING_ENABLED !== "true" || !destinations.length) return { disabled: true };
   const lease = randomUUID();

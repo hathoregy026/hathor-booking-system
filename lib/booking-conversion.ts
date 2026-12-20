@@ -29,7 +29,9 @@ export function rememberBookingConversion(bookingId: string, valueCents: number 
    * success page address carries the guest's access token. The booking id is
    * the event id the server copy also uses, so Meta counts it once.
    */
-  trackMetaEvent("Lead", { content_name: "booking_request" }, bookingId);
+  const params: Record<string, string | number> = { currency: currency || "USD", content_name: "booking_request" };
+  if (typeof valueCents === "number" && valueCents > 0) params.value = Math.round(valueCents) / 100;
+  trackMetaEvent("Purchase", params, bookingId);
   /* ChatGPT ads count the request as a reservation enquiry, once per booking id. */
   trackOpenAiLead(bookingId, valueCents, currency || "USD");
 }

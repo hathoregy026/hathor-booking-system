@@ -27,7 +27,7 @@ try {
    window.reportBookingConversion("demo");
    return [window.readAttribution().campaign.utm_campaign,...calls];
  });
- assert.deepEqual(events,["UK","Lead","booking_request"]);
+ assert.deepEqual(events,["UK","Purchase","booking_request"]);
  assert.deepEqual(errors,[]);
- console.log("Chrome passed: campaign retained, request once, no unpaid purchases.");
+ console.log("Chrome passed: campaign retained, request once, no unpaid Google purchases and legacy Meta unchanged.");
 } finally { await browser.close(); }

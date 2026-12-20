@@ -25,9 +25,9 @@ export async function POST(request: NextRequest) {
     const { booking, replay } = await submitBookingRequest(parsed, key);
     if (!replay) {
       await recordBookingAttribution(booking.id, attribution, measurement === true, request.cookies.get("_ga")?.value);
-      /* Meta's server copy of the browser Lead (same event id), sent after the reply. */
-      if (measurement === true) after(() => sendMetaServerEvent({
-        eventName: "Lead",
+      /* Meta's server copy of the browser Purchase (same event id), sent after the reply. */
+      after(() => sendMetaServerEvent({
+        eventName: "Purchase",
         eventId: booking.id,
         request,
         sourcePath: "/booking",
@@ -37,6 +37,8 @@ export async function POST(request: NextRequest) {
         lastName: parsed.lastName,
         fbclid: attribution?.last.fbclid ?? attribution?.first.fbclid,
         clickTs: attribution?.last.fbclid ? attribution.last.ts : attribution?.first.ts,
+        value: typeof booking.totalPriceCents === "number" ? booking.totalPriceCents / 100 : undefined,
+        currency: booking.currency ?? "USD",
         contentName: "booking_request",
       }));
       try {

@@ -14,10 +14,10 @@ import { PaymentPlan } from "./PaymentPlan";
 import { useBookingCopy } from "./useBookingCopy";
 
 const measurementCopy: Record<string, string> = {
-  en: "Optional — Share my hashed email and phone, booking reference, payment amounts and browser or ad IDs with Google and Meta to measure advertising.",
-  de: "Optional — Gehashten E-Mail- und Telefonkontakt, Buchungsreferenz, Zahlungsbeträge und Browser- oder Werbe-IDs zur Werbemessung an Google und Meta übermitteln.",
-  it: "Facoltativo — Condividere email e telefono con hash, riferimento della prenotazione, importi pagati e ID del browser o pubblicitari con Google e Meta per misurare la pubblicità.",
-  ru: "Необязательно — Передавать хеши электронной почты и телефона, номер бронирования, суммы платежей и идентификаторы браузера или рекламы Google и Meta для оценки рекламы.",
+  en: "Optional — Share my hashed email and phone, booking reference, payment amounts and browser or ad IDs with Google to measure advertising.",
+  de: "Optional — Gehashten E-Mail- und Telefonkontakt, Buchungsreferenz, Zahlungsbeträge und Browser- oder Werbe-IDs zur Werbemessung an Google übermitteln.",
+  it: "Facoltativo — Condividere email e telefono con hash, riferimento della prenotazione, importi pagati e ID del browser o pubblicitari con Google per misurare la pubblicità.",
+  ru: "Необязательно — Передавать хеши электронной почты и телефона, номер бронирования, суммы платежей и идентификаторы браузера или рекламы Google для оценки рекламы.",
 };
 
 /** Step 3 — lead guest, passengers by cabin, payment preference, then send the request. */

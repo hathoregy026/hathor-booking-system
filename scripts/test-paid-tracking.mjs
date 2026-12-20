@@ -30,9 +30,9 @@ try {
  INSERT INTO "ClosureBooking" ("blockKey",notes,"receivedCents") VALUES ('manual','Message HTH-ABCD12345678',100);
  INSERT INTO "InventoryAllocation" VALUES ('manual',null,true);`);
  await db.exec(readFileSync("prisma/migrations/20261220120000_paid_tracking/migration.sql","utf8"));
- const claim = async () => (await db.query(claimPayments,[["ga","meta"],"lease"])).rows;
+ const claim = async () => (await db.query(claimPayments,[["ga"],"lease"])).rows;
  const jobs = await claim();
- assert.deepEqual(jobs.map(j=>j.destination).sort(),["ga","meta"]);
+ assert.deepEqual(jobs.map(j=>j.destination).sort(),["ga"]);
  assert.ok(jobs.every(j=>j.event==="purchase" && j.bookingId==="a"));
  assert.equal(gaPayment(jobs[0]).events[0].params.value,100);
  assert.equal((await claim()).length,0);
