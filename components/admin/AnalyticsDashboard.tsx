@@ -611,7 +611,7 @@ export function AnalyticsDashboard() {
               <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                 Checkouts {formatCount(report.conversions.checkoutStarts)}
                 {" · "}
-                Abandoned {formatCount(report.conversions.abandonedCheckouts)}
+                Estimated gap {formatCount(report.conversions.abandonedCheckouts)}
                 {" · "}
                 Purchases {formatCount(report.conversions.purchases)}
               </p>
@@ -682,7 +682,7 @@ export function AnalyticsDashboard() {
       <motion.section className="admin-bento" aria-label="Revenue and audience" {...gridMotion}>
         <motion.div {...tileMotion}>
           <StatCard
-            label="Revenue"
+            label="Confirmed booking value"
             value={formatPrice(report?.conversions.revenueCents ?? 0)}
             icon={Wallet}
             hint={report?.compare.label ?? "Confirmed booking value"}
@@ -706,7 +706,7 @@ export function AnalyticsDashboard() {
             label="Per visitor"
             value={formatPrice(report?.conversions.revenuePerVisitorCents ?? 0)}
             icon={Wallet}
-            hint="Revenue divided by visitors"
+            hint="Booked value divided by visitors"
             isLoading={isLoading}
             className="h-full"
           />
@@ -723,10 +723,10 @@ export function AnalyticsDashboard() {
         </motion.div>
         <motion.div {...tileMotion}>
           <StatCard
-            label="Abandoned checkouts"
+            label="Estimated checkout gap"
             value={formatCount(report?.conversions.abandonedCheckouts ?? 0)}
             icon={AlertTriangle}
-            hint="Checkout starts minus confirmed bookings"
+            hint="Checkout starts minus request events in this period"
             isLoading={isLoading}
             className="h-full"
           />
@@ -1129,14 +1129,8 @@ export function AnalyticsDashboard() {
         <p className="admin-subheading mt-1">These cannot be switched from this dashboard.</p>
         <ul className="mt-4 list-disc space-y-2 pl-5">
           <li>
-            In GA4 Admin → Events, mark as key events:{" "}
-            <span className="font-mono text-xs">purchase</span>,{" "}
-            <span className="font-mono text-xs">begin_checkout</span>,{" "}
-            <span className="font-mono text-xs">generate_lead</span>,{" "}
-            <span className="font-mono text-xs">booking_confirmed</span>,{" "}
-            <span className="font-mono text-xs">booking_itinerary</span>,{" "}
-            <span className="font-mono text-xs">booking_dates</span>,{" "}
-            <span className="font-mono text-xs">booking_suite</span>.
+            Use one verified paid conversion for sales bidding. Keep clicks, requests and checkout steps secondary.
+            Historical GA purchases can include unpaid requests. Steps show event totals and may span different visits.
           </li>
           <li>
             Link Search Console under GA4 Admin → Product links to see Google

@@ -23,10 +23,12 @@ const touchSchema = z.object({
   utm_content: value.optional(),
   landing: value.optional(),
   referrer: value.optional(),
+  device: z.enum(["mobile", "desktop", "tablet"]).optional(),
+  language: value.optional(),
   ts: z.number().int().positive().max(4102444800000),
 }).strict();
 
-export const bookingAttributionSchema = z.object({ first: touchSchema, last: touchSchema }).strict();
+export const bookingAttributionSchema = z.object({ first: touchSchema, last: touchSchema, campaign: touchSchema.optional() }).strict();
 export type BookingAttribution = z.infer<typeof bookingAttributionSchema>;
 
 /*
@@ -50,13 +52,15 @@ async function attributionColumnExists(): Promise<boolean> {
 }
 
 /** Stores the source once; a replayed request never overwrites it. */
-export async function recordBookingAttribution(bookingId: string, attribution: BookingAttribution | undefined): Promise<void> {
-  if (!attribution) return;
+export async function recordBookingAttribution(bookingId: string, attribution: BookingAttribution | undefined, measurement = false, cookie?: string): Promise<void> {
+  if (!attribution && !measurement) return;
+  const client = cookie?.match(/^GA\d+\.\d+\.(\d{1,20}\.\d{1,20})$/)?.[1];
+  const consent = measurement ? { measurement: "paid-match-v1", gaClient: client } : {};
   try {
     if (!(await attributionColumnExists())) return;
     await bookingQuery(
       'UPDATE "Booking" SET attribution = $2::jsonb WHERE id = $1 AND attribution IS NULL',
-      [bookingId, JSON.stringify({ ...attribution, recordedAt: new Date().toISOString() })],
+      [bookingId, JSON.stringify({ ...attribution, ...consent, recordedAt: new Date().toISOString() })],
     );
   } catch {
     console.error("[booking] attribution not stored");
@@ -68,7 +72,7 @@ export function describeAttributionSource(attribution: BookingAttribution | unde
   const touch = attribution?.last;
   if (!touch) return "no ad click or outside link recorded";
   const parts: string[] = [];
-  if (touch.fbclid) parts.push("Meta ad click");
+  if (touch.fbclid) parts.push("Facebook or Instagram click");
   else if (touch.gclid || touch.gbraid || touch.wbraid) parts.push("Google Ads click");
   else if (touch.msclkid) parts.push("Microsoft Ads click");
   const utm = [touch.utm_source, touch.utm_medium, touch.utm_campaign].filter(Boolean).join(" / ");

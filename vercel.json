@@ -1,6 +1,7 @@
 {
   "buildCommand": "npm run build",
   "crons": [
+    { "path": "/api/cron/paid-conversions", "schedule": "15 * * * *" },
     {
       "path": "/api/cron/extend-booking-calendar",
       "schedule": "5 0 1 1 *"

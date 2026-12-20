@@ -10,24 +10,24 @@ import { assertTrustedPublicJsonRequest, enforceKeyedRateLimit, enforcePublicRat
 import { sendRequestEmails } from "@/lib/booking-guest-mail";
 import { bookingAttributionSchema, recordBookingAttribution } from "@/lib/booking-attribution";
 export const dynamic = "force-dynamic";
-const protectedRequestSchema = bookingRequestSchema.extend({ turnstileToken: z.string().max(2048).optional(), attribution: bookingAttributionSchema.optional().catch(undefined) });
+const protectedRequestSchema = bookingRequestSchema.extend({ measurement: z.boolean().optional().catch(false), turnstileToken: z.string().max(2048).optional(), attribution: bookingAttributionSchema.optional().catch(undefined) });
 /** Submit a request only. Acceptance and payments are staff operations. */
 export async function POST(request: NextRequest) {
   try {
     assertTrustedPublicJsonRequest(request);
     await enforcePublicRateLimit({ request, scope: "booking-request", limit: 20, windowMs: 10 * 60_000 });
     const key = requireIdempotencyKey(request);
-    const { turnstileToken, attribution, ...parsed } = protectedRequestSchema.parse(await readPublicJsonBody(request));
+    const { turnstileToken, attribution, measurement, ...parsed } = protectedRequestSchema.parse(await readPublicJsonBody(request));
     if (!verifyBookingAccessToken(parsed.bookingId, parsed.accessToken)) throw new PublicRequestError("Invalid booking authorization", 401);
     await verifyTurnstile(request, turnstileToken, "booking_request");
     // The request receipt is emailed to the typed-in address: cap per recipient too.
     await enforceKeyedRateLimit({ scope: "booking-request-recipient", keyValue: parsed.email.toLowerCase(), limit: 5, windowMs: 60 * 60_000, bookingScoped: true });
     const { booking, replay } = await submitBookingRequest(parsed, key);
     if (!replay) {
-      await recordBookingAttribution(booking.id, attribution);
-      /* Meta's server copy of the browser Purchase (same event id), sent after the reply. */
-      after(() => sendMetaServerEvent({
-        eventName: "Purchase",
+      await recordBookingAttribution(booking.id, attribution, measurement === true, request.cookies.get("_ga")?.value);
+      /* Meta's server copy of the browser Lead (same event id), sent after the reply. */
+      if (measurement === true) after(() => sendMetaServerEvent({
+        eventName: "Lead",
         eventId: booking.id,
         request,
         sourcePath: "/booking",
@@ -37,8 +37,6 @@ export async function POST(request: NextRequest) {
         lastName: parsed.lastName,
         fbclid: attribution?.last.fbclid ?? attribution?.first.fbclid,
         clickTs: attribution?.last.fbclid ? attribution.last.ts : attribution?.first.ts,
-        value: typeof booking.totalPriceCents === "number" ? booking.totalPriceCents / 100 : undefined,
-        currency: booking.currency ?? "USD",
         contentName: "booking_request",
       }));
       try {

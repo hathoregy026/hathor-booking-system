@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
+import { bookingQuery } from "@/lib/booking-database";
 import { bookingAttributionSchema } from "@/lib/booking-attribution";
 import { sendMetaServerEvent } from "@/lib/meta-capi";
 import { sendInquiryEmail } from "@/lib/inquiry-email";
@@ -183,7 +184,14 @@ export async function POST(request: Request) {
       limit: 3,
       windowMs: 60 * 60_000,
     });
-    const { receiptSent } = await sendInquiryEmail({ ...payload, attribution });
+    const trackingRef = "HTH-" + randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
+    const { receiptSent } = await sendInquiryEmail({ ...payload, attribution, trackingRef });
+    after(async () => {
+      try {
+        await bookingQuery("INSERT INTO hathor_reporting.enquiry (ref,kind,attribution) VALUES ($1,$2,$3::jsonb)",
+          [trackingRef, payload.type, JSON.stringify(attribution ?? null)]);
+      } catch { console.warn("[tracking] enquiry source unavailable"); }
+    });
     /* After the reply is sent, so the guest never waits on Meta. */
     after(() => {
       const [firstName, ...rest] = payload.name.trim().split(/\s+/);

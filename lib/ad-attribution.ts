@@ -25,10 +25,12 @@ export type AttributionTouch = {
   utm_content?: string;
   landing?: string;
   referrer?: string;
+  device?: "mobile" | "desktop" | "tablet";
+  language?: string;
   ts: number;
 };
 
-export type StoredAttribution = { first: AttributionTouch; last: AttributionTouch };
+export type StoredAttribution = { first: AttributionTouch; last: AttributionTouch; campaign?: AttributionTouch };
 
 function clean(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
@@ -45,6 +47,9 @@ function readStored(): StoredAttribution | null {
       window.localStorage.removeItem(STORAGE_KEY);
       return null;
     }
+    const cutoff = Date.now() - MAX_AGE_MS;
+    if (!parsed.first || parsed.first.ts < cutoff) parsed.first = parsed.last;
+    if (parsed.campaign && parsed.campaign.ts < cutoff) delete parsed.campaign;
     return parsed;
   } catch {
     return null;
@@ -77,10 +82,16 @@ export function captureAttribution(): void {
     })();
     const stored = readStored();
     // Untagged internal page views never overwrite how the visitor arrived.
-    if (!tagged && (stored || !referrerHost)) return;
+    if (!tagged && stored && (!referrerHost || stored.last.referrer === referrerHost)) return;
+    if (new URLSearchParams(window.location.search).has("token")) return;
+    touch.device = window.innerWidth <= 640 ? "mobile" : window.innerWidth <= 1024 ? "tablet" : "desktop";
+    touch.language = clean(window.navigator.language);
     touch.landing = clean(window.location.pathname);
     touch.referrer = clean(referrerHost);
-    const next: StoredAttribution = { first: stored?.first ?? touch, last: touch };
+    const next: StoredAttribution = { first: stored?.first && Date.now() - stored.first.ts <= MAX_AGE_MS ? stored.first : touch, last: touch };
+    const prior = stored?.campaign ?? stored?.last;
+    if (tagged) next.campaign = touch;
+    else if (prior && Date.now() - prior.ts <= MAX_AGE_MS && [...CLICK_ID_KEYS, ...UTM_KEYS].some(key => prior[key])) next.campaign = prior;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
     /* storage blocked: nothing to remember */

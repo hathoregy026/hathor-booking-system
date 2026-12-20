@@ -14,6 +14,7 @@ export const CONTACT_TAP_KINDS = ["whatsapp", "phone", "email"] as const;
 export type ContactTapKind = (typeof CONTACT_TAP_KINDS)[number];
 
 export const contactTapSchema = z.object({
+  ref: z.string().regex(/^HTH-[A-F0-9]{12}$/).optional(),
   kind: z.enum(CONTACT_TAP_KINDS),
   page: z.string().trim().min(1).max(100).regex(/^\/[\p{L}\p{N}_.\-/~%]*$/u),
   /* A bad attribution record is dropped, never an error. */
@@ -45,12 +46,13 @@ export async function recordContactTap(tap: ContactTap): Promise<void> {
   try {
     if (!(await contactTapTableExists())) return;
     await bookingQuery(
-      'INSERT INTO "ContactTap" (kind, page, source, attribution) VALUES ($1, $2, $3, $4::jsonb)',
+      'INSERT INTO "ContactTap" (kind, page, source, attribution, id) VALUES ($1, $2, $3, $4::jsonb, COALESCE($5, gen_random_uuid()::text)) ON CONFLICT (id) DO NOTHING',
       [
         tap.kind,
         tap.page,
         describeAttributionSource(tap.attribution),
         tap.attribution ? JSON.stringify(tap.attribution) : null,
+        tap.ref ?? null,
       ],
     );
   } catch {

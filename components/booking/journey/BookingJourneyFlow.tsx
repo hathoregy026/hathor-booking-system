@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { readAttribution } from "@/lib/ad-attribution";
+import { trackGaEvent } from "@/lib/ga-browser";
 import { rememberBookingConversion } from "@/lib/booking-conversion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -126,6 +127,7 @@ export function BookingJourneyFlow({ start }: { start: JourneyStart | null }) {
   const [holdVerification, setHoldVerification] = useState("");
   const [requestVerification, setRequestVerification] = useState("");
   const [verificationVersion, setVerificationVersion] = useState(0);
+  const [measurement, setMeasurement] = useState(false);
   const confirmationInFlight = useRef(false);
   /** Phone and tablet: the date or party sheet open on the journey step. */
   const [sheet, setSheet] = useState<"dates" | "guests" | null>(null);
@@ -164,6 +166,18 @@ export function BookingJourneyFlow({ start }: { start: JourneyStart | null }) {
 
   // A screen that lost its sailing (closed date, changed voyage) falls back to the journey.
   const view: JourneyStep = step > 1 && !loadingSailings && !sailing ? 1 : step;
+  const seenSteps = useRef(new Set<string>());
+  useEffect(() => {
+    const once = (name: string) => {
+      if (seenSteps.current.has(name)) return;
+      seenSteps.current.add(name);
+      trackGaEvent(name, { itinerary: String(duration) });
+    };
+    once("booking_itinerary");
+    if (sailing) once("booking_dates");
+    if (view === 2) once("booking_suite");
+    if (view === 3) once("begin_checkout");
+  }, [duration, sailing, view]);
 
   // Step 3 is where the guest chooses how to pay: Visa / card owes the quote plus the online card surcharge.
   const surchargeCents = view === 3 && form.paymentMethod === "VISA" && totalCents !== null ? cardSurchargeCents(totalCents) : 0;
@@ -544,6 +558,7 @@ export function BookingJourneyFlow({ start }: { start: JourneyStart | null }) {
             country: form.country.trim(),
             paymentMethod: form.paymentMethod,
             specialRequests,
+            measurement,
             marketingOptIn: form.marketingOptIn,
             termsAccepted: true,
             passengers: passengersPayload(arrangement, guests, names),
@@ -875,6 +890,8 @@ export function BookingJourneyFlow({ start }: { start: JourneyStart | null }) {
               <PanelHead step={3} title={dt.panelTitle} lede={dt.panelLede} />
               {alert ? <p className="hj-alert" role="alert">{alert}</p> : null}
               <DetailsPaymentScreen
+                measurement={measurement}
+                onMeasurement={setMeasurement}
                 cabins={cabins}
                 schedule={payableSchedule}
                 totalCents={totalCents}

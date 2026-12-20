@@ -31,7 +31,7 @@ const CONVERSION_EVENTS = [
   "purchase",
   "begin_checkout",
   "generate_lead",
-  "booking_confirmed",
+  "booking_request",
   "booking_itinerary",
   "booking_dates",
   "booking_suite",
@@ -453,7 +453,7 @@ function parseEventCounts(rows: z.infer<typeof gaReportSchema>["rows"]): {
     if (name === "begin_checkout") counts.checkoutStarts = count;
     else if (name === "purchase") counts.purchases = count;
     else if (name === "generate_lead") counts.leads = count;
-    else if (name === "booking_confirmed") counts.bookingEvents = count;
+    else if (name === "booking_request") counts.bookingEvents = count;
     else if (name === "booking_itinerary") counts.itinerary = count;
     else if (name === "booking_dates") counts.dates = count;
     else if (name === "booking_suite") counts.suite = count;
@@ -894,7 +894,7 @@ async function loadGaAdminReport(rangeId: GaAdminRangeId): Promise<GaAdminReport
   const rate = visitors > 0 ? Math.min(100, (bookingCount / visitors) * 100) : 0;
   const abandonedCheckouts = Math.max(
     0,
-    eventCounts.checkoutStarts - bookingCount,
+    eventCounts.checkoutStarts - eventCounts.bookingEvents,
   );
   const averageBookingCents =
     bookingCount > 0 ? Math.round(revenueCents / bookingCount) : 0;
@@ -906,7 +906,8 @@ async function loadGaAdminReport(rangeId: GaAdminRangeId): Promise<GaAdminReport
     { id: "dates", label: "Dates", count: eventCounts.dates },
     { id: "suite", label: "Suite", count: eventCounts.suite },
     { id: "checkout", label: "Checkout", count: eventCounts.checkoutStarts },
-    { id: "confirmed", label: "Confirmed", count: bookingCount },
+    { id: "request", label: "Requests", count: eventCounts.bookingEvents },
+    { id: "paid", label: "GA purchases", count: eventCounts.purchases },
   ];
 
   const compare = buildCompare(

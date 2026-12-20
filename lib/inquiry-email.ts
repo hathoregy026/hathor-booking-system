@@ -47,6 +47,7 @@ export type InquiryPayload = {
   /** Bounded My Voyage selection. Slugs and integers only — never a price. */
   selection?: SelectionEnquiry;
   /** Where the guest came from (validated ad click id / UTM tags). Team copy only. */
+  trackingRef?: string;
   attribution?: BookingAttribution;
 };
 
@@ -78,7 +79,7 @@ export async function sendInquiryEmail(payload: InquiryPayload, dependencies: {
    */
   const selectionLines = resolveSelectionSummary(payload.selection);
   /* The team sees which ad (if any) brought this enquiry; the guest's receipt never does. */
-  const sourceLine = describeAttributionSource(payload.attribution);
+  const sourceLine = [payload.trackingRef, describeAttributionSource(payload.attribution)].filter(Boolean).join(" · ");
   const detailLines: ContactAlertLine[] = [
     payload.phone ? { label: "Phone", value: payload.phone } : null,
     payload.address ? { label: "Address", value: payload.address } : null,

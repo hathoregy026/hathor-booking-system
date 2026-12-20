@@ -25,8 +25,7 @@ export function SuccessStep() {
   useEffect(() => {
     if (!bookingId || trackedId.current === bookingId) return;
     trackedId.current = bookingId;
-    trackGaEvent("booking_confirmed");
-    trackGaEvent("purchase");
+    trackGaEvent("booking_request");
   }, [bookingId]);
 
   const selectedRooms = availableRooms.filter((room) =>

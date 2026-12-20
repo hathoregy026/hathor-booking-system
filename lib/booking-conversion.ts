@@ -29,9 +29,7 @@ export function rememberBookingConversion(bookingId: string, valueCents: number 
    * success page address carries the guest's access token. The booking id is
    * the event id the server copy also uses, so Meta counts it once.
    */
-  const params: Record<string, string | number> = { currency: currency || "USD", content_name: "booking_request" };
-  if (typeof valueCents === "number" && valueCents > 0) params.value = Math.round(valueCents) / 100;
-  trackMetaEvent("Purchase", params, bookingId);
+  trackMetaEvent("Lead", { content_name: "booking_request" }, bookingId);
   /* ChatGPT ads count the request as a reservation enquiry, once per booking id. */
   trackOpenAiLead(bookingId, valueCents, currency || "USD");
 }
@@ -55,7 +53,7 @@ function markSent(bookingId: string): void {
   }
 }
 
-/** Success page: report the request once, with its value, if this browser just sent it. */
+/** Success page: report the request once, if this browser just sent it. */
 export function reportBookingConversion(bookingId: string): void {
   try {
     const raw = window.sessionStorage.getItem(PENDING_KEY);
@@ -65,11 +63,7 @@ export function reportBookingConversion(bookingId: string): void {
     window.sessionStorage.removeItem(PENDING_KEY);
     if (Date.now() - pending.ts > PENDING_MAX_AGE_MS || alreadySent(bookingId)) return;
     markSent(bookingId);
-    const value = typeof pending.valueCents === "number" && pending.valueCents > 0 ? Math.round(pending.valueCents) / 100 : undefined;
-    const params: Record<string, string | number> = { transaction_id: bookingId, currency: pending.currency || "USD" };
-    if (value !== undefined) params.value = value;
-    trackGaEvent("booking_request", params);
-    trackGaEvent("purchase", params);
+    trackGaEvent("booking_request", { transaction_id: bookingId });
   } catch {
     /* tracking must never break the success page */
   }

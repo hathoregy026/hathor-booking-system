@@ -30,14 +30,14 @@ const TAP_KINDS: Record<string, "whatsapp" | "phone" | "email"> = {
 };
 
 /* Saves the tap for the team (kind, page, ad source). Fire-and-forget: survives the tap leaving the page. */
-function saveContactTap(eventName: string, page: string): void {
+function saveContactTap(eventName: string, page: string, ref?: string): void {
   const kind = TAP_KINDS[eventName];
   if (!kind) return;
   const attribution = readAttribution();
   void fetch("/api/contact-tap", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ kind, page, ...(attribution ? { attribution } : {}) }),
+    body: JSON.stringify({ kind, page, ref, ...(attribution ? { attribution } : {}) }),
     keepalive: true,
     credentials: "same-origin",
   }).catch(() => {
@@ -66,7 +66,17 @@ export function LeadTracking() {
         if (!name) return;
         const page = window.location.pathname.slice(0, 100);
         trackGaEvent(name, { link_location: page });
-        saveContactTap(name, page);
+        const ref = window.crypto.randomUUID ? "HTH-" + window.crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase() : undefined;
+        saveContactTap(name, page, ref);
+        if (!ref || name === "phone_click" || event.defaultPrevented) return;
+        const original = link.getAttribute("href")!;
+        const url = new URL(link.href);
+        const mail = url.protocol === "mailto:";
+        if (!mail && !(url.protocol === "https:" && ["wa.me", "api.whatsapp.com"].includes(url.hostname))) return;
+        const field = mail ? "subject" : "text";
+        url.searchParams.set(field, [url.searchParams.get(field), ref].filter(Boolean).join(" "));
+        link.href = original.split("?")[0] + "?" + url.searchParams.toString().replaceAll("+", "%20");
+        setTimeout(() => link.setAttribute("href", original), 0);
       } catch {
         /* never block the tap */
       }
