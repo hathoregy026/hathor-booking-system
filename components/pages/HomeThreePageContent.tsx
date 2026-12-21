@@ -598,6 +598,7 @@ export function HomeThreePageContent({
                             <div className="h3-pills h3-sail__acts">
                               <Link href={localizedHref(sailing.detailHref, locale)} className="h3-btn" data-hathor-btn="outline">
                                 {t.sailings.viewDetails}
+                                <span className="sr-only"> — {sailing.cabinName}, {sailingName}</span>
                               </Link>
                               <BookNowTrigger className="h3-btn">
                                 {t.sailings.bookNow}

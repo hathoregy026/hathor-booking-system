@@ -625,6 +625,7 @@ export function MaskRevealPageContent() {
                         <div className="mr-card__actions">
                           <Link href={detailHref} className="mr-btn mr-btn--outline">
                             {t.viewDetails}
+                            <span className="sr-only"> — {item.roomName}, {cruiseName}</span>
                           </Link>
                           <BookNowTrigger className="mr-btn mr-btn--solid">
                             {t.bookNow}
