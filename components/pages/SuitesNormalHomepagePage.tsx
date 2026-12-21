@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
+import { SuitesGuide } from "@/components/pages/SuitesGuide";
 import { useWebsiteText } from "@/components/public/WebsiteTextProvider";
 import { usePublicTheme } from "@/components/public/PublicThemeProvider";
 import { usePublicLocale } from "@/hooks/usePublicLocale";
@@ -1000,17 +1001,13 @@ export function SuitesNormalHomepagePage({
 
   return (
     <main className="suites-normal-clone" aria-label={labels.frameTitle}>
-      {/*
-       * Everything visible below lives in the iframe document, which search
-       * engines and screen readers treat as a separate page — so this page
-       * had no heading of its own. Mirror the hero's visible kicker and
-       * copy here (visually hidden, never different from what is shown).
-       */}
+      {/* The interactive hero lives in a separate iframe document. */}
       <h1 className="sr-only">{labels.heading}</h1>
       <p className="sr-only">{suitesCopy.heroBody.replace(/\n/g, " ")}</p>
       <div className="public-site suites-normal-clone__nav">
         <PublicNavbar />
       </div>
+      <SuitesGuide locale={locale} copy={suitesCopy} />
       <iframe
         ref={iframeRef}
         className="suites-normal-clone__frame"

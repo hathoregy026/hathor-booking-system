@@ -75,6 +75,76 @@ html:has(.suites-normal-clone) body {
   animation: none;
 }
 
+.suites-guide {
+  --guide-edge: clamp(0.75rem, 2.8vw, 1.75rem);
+  --guide-bottom: calc(var(--hathor-phone-dock-h, 0px) + var(--guide-edge));
+  position: absolute;
+  z-index: 1;
+  left: var(--guide-edge);
+  bottom: var(--guide-bottom);
+  color: #2c2824;
+  font: 400 1rem/1.65 "Plus Jakarta Sans", sans-serif;
+}
+
+.suites-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid #b69f64;
+  border-radius: 999px;
+  background: #f7f1e6;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.suites-guide summary::-webkit-details-marker { display: none; }
+.suites-guide summary::after { content: "+"; font-size: 1.2rem; }
+.suites-guide[open] summary::after { content: "−"; }
+.suites-guide summary:hover { background: #f5eacf; }
+
+.suites-guide article {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  width: min(32rem, 100vw - 2 * var(--guide-edge));
+  max-height: calc(100dvh - var(--guide-bottom) - 10rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  background: #f7f1e6;
+  box-shadow: 0 14px 54px rgb(44 40 36 / 18%);
+}
+
+.suites-guide section { margin-top: 1.5rem; border-top: 1px solid #b69f64; padding-top: 1.1rem; }
+.suites-guide small { font-size: 0.7rem; letter-spacing: 0.16em; }
+.suites-guide :is(h2, h3) { font: 400 clamp(1.6rem, 3vw, 2rem)/1.15 "Gamgote", Georgia, serif; }
+.suites-guide p { margin: 0.8rem 0; }
+.suites-guide a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.suites-guide section > a { display: inline-block; padding: 0.65rem 1rem 0.65rem 0; }
+
+html[data-public-theme="night"] .suites-guide { color: #f7f1e6; }
+html[data-public-theme="night"] .suites-guide :is(summary, article) { background: #16130f; }
+
+@media (scripting: none) {
+  .suites-normal-clone__frame { display: none; }
+  .suites-guide { inset: 5rem 0 0; overflow: auto; padding: 1rem; }
+  .suites-guide summary { width: fit-content; margin: auto; }
+  .suites-guide article {
+    position: static;
+    width: min(100%, 42rem);
+    max-height: none;
+    margin: 1rem auto;
+  }
+  @supports selector(details::details-content) {
+    .suites-guide::details-content { content-visibility: visible; }
+    .suites-guide summary { display: none; }
+  }
+}
+
 @keyframes suites-clone-failsafe-reveal {
   to { opacity: 1; }
 }

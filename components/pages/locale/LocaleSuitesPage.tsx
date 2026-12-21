@@ -88,8 +88,8 @@ export async function LocaleSuitesPage({ locale }: { locale: TranslatedLocale })
         ]}
       />
       <PublicCmsTextRuntime
-        websiteText={localizeWebsiteText(cms.websiteText, locale)}
-        websiteTextMobile={localizeWebsiteText(cms.websiteTextMobile, locale)}
+        websiteText={localizeWebsiteText(cms.websiteText, locale, "suites")}
+        websiteTextMobile={localizeWebsiteText(cms.websiteTextMobile, locale, "suites")}
         typography={cms.typography}
         typographyMobile={cms.typographyMobile}
       >

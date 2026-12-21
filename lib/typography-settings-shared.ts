@@ -946,13 +946,38 @@ export function typographyToCssVars(
   };
 }
 
-/** Beats stylesheet cascade for hero + page titles/subtitles. */
-export function typographyToImportantCss(settings: TypographySettings): string {
+function typographyVariables(settings: TypographySettings, base?: TypographySettings): string {
   const vars = typographyToCssVars(settings);
+  const inherited = base && typographyToCssVars(base);
   const rootBody = Object.entries(vars)
+    .filter(([key, value]) => inherited?.[key] !== value)
     .map(([key, value]) => `  ${key}: ${value} !important;`)
     .join("\n");
+  if (!rootBody) return "";
+  return `.public-site,
+.public-site .home-hero-container,
+.public-site .hathor-page-hero,
+.public-site .lux-page-hero,
+.public-site .owo-hero,
+html[data-ex-experience] .public-site,
+html[data-ex-experience] .ex-root {
+${rootBody}
+}`;
+}
 
+/** Reuse the desktop selectors on phones. A different shimmer mode changes
+ * the actual rules, so it still needs the complete phone stylesheet. */
+export function phoneTypographyCss(desktop: TypographySettings, phone: TypographySettings) {
+  if (desktop.hero_second_shimmer.enabled !== phone.hero_second_shimmer.enabled) {
+    return typographyToImportantCss(phone);
+  }
+  return [typographyVariables(phone, desktop), pageStylesToImportantCss(phone)]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Beats stylesheet cascade for hero + page titles/subtitles. */
+export function typographyToImportantCss(settings: TypographySettings): string {
   const block = (selector: string, role: TypographyRole) => {
     const p = `--typo-${role.replace(/_/g, "-")}`;
     /* Small indication + script + body: never invent case/weight — match dashboard input */
@@ -985,15 +1010,7 @@ export function typographyToImportantCss(settings: TypographySettings): string {
   };
 
   return `
-.public-site,
-.public-site .home-hero-container,
-.public-site .hathor-page-hero,
-.public-site .lux-page-hero,
-.public-site .owo-hero,
-html[data-ex-experience] .public-site,
-html[data-ex-experience] .ex-root {
-${rootBody}
-}
+${typographyVariables(settings)}
 .public-site .hero-heading,
 html[data-ex-experience] .public-site .ex-root .hero-heading,
 html[data-ex-experience] .ex-root .hero-heading {

@@ -848,6 +848,14 @@ html:has(.contact-editorial) .public-fab {
   max-width: calc(var(--ce-col) * 8 + var(--ce-gap) * 7);
 }
 
+.contact-editorial .ce-enquiry-guide {
+  max-width: 62ch;
+  margin: 0.75rem 0 0;
+  font: 400 var(--ce-t-body) / 1.65 var(--ce-meta);
+  color: var(--ce-ink);
+  text-wrap: pretty;
+}
+
 .ce-epilogue__board {
   display: grid;
   grid-template-columns:
@@ -1303,6 +1311,8 @@ html:has(.contact-editorial) .public-fab {
 }
 
 @media (max-width: 620px) {
+  .ce-epilogue__head { max-width: 100%; }
+
   .contact-editorial {
     --ce-t-xl: clamp(2.6rem, 13vw, 4.2rem);
     --ce-t-l: clamp(2rem, 9.5vw, 3.1rem);

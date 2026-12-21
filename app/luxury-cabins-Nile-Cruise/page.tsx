@@ -5,7 +5,7 @@ import { ROOM_SHOWCASES } from "@/lib/room-showcase";
 import { StandalonePageVisibilityShell } from "@/components/public/StandalonePageVisibilityShell";
 import { loadPublicCmsBundle } from "@/lib/public-cms-bundle";
 import { PublicCmsTextRuntime } from "@/components/public/PublicCmsTextRuntime";
-import { SiteImagesProvider } from "@/components/public/SiteImagesProvider";
+import { PublicSiteImages } from "@/components/public/PublicSiteImages";
 import {
   PageStructuredData,
   hotelRoomNode,
@@ -48,7 +48,7 @@ export default async function LuxuryCabinsPage() {
           }),
         ]}
       />
-      <SiteImagesProvider images={cms.siteImages}>
+      <PublicSiteImages images={cms.siteImages}>
         <PublicCmsTextRuntime
           websiteText={cms.websiteText}
           websiteTextMobile={cms.websiteTextMobile}
@@ -61,7 +61,7 @@ export default async function LuxuryCabinsPage() {
             reviews={<GuestReviews placement="room" />}
           />
         </PublicCmsTextRuntime>
-      </SiteImagesProvider>
+      </PublicSiteImages>
     </StandalonePageVisibilityShell>
   );
 }

@@ -20,6 +20,7 @@ import {
   getPublishedBlogPostBySlug,
   getPublishedBlogPosts,
 } from "@/lib/blog-posts";
+import { blogSearchTitle } from "@/lib/i18n/blog-search-titles";
 import { BLOG_ARTICLES } from "@/lib/i18n/blog-articles";
 import { blogPostIn, blogPostsListedIn } from "@/lib/i18n/blog-posts";
 import {
@@ -72,12 +73,9 @@ export async function localeBlogPostMetadata(
   }
 
   const post = blogPostIn(source, locale);
-  /* Translated titles run longer than English; past 60 characters the journal
-     suffix only pushes the article's own words out of the search snippet. */
-  const titleWithBrand = `${post.title} | Hathor Journal`;
 
   return buildPageMetadata({
-    title: titleWithBrand.length <= 60 ? titleWithBrand : post.title,
+    title: blogSearchTitle(locale, slug, post.title),
     description: clipMetaDescription(post.excerpt),
     path: `/${locale}/blogs/${post.slug}`,
     ogType: "article",

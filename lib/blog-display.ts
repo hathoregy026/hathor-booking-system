@@ -14,10 +14,6 @@ export type BlogPostSummaryClient = {
   publishedAt: string;
 };
 
-export type BlogPostDetailClient = BlogPostSummaryClient & {
-  content: string;
-};
-
 export function serializeBlogPostSummaries(
   posts: Array<{
     slug: string;
@@ -26,26 +22,20 @@ export function serializeBlogPostSummaries(
     publishedAt: Date;
   }>,
 ): BlogPostSummaryClient[] {
-  return posts.map((post) => ({
-    slug: post.slug,
-    title: post.title,
-    excerpt: post.excerpt,
-    publishedAt: post.publishedAt.toISOString(),
-  }));
+  return posts.map(serializeBlogPostDetail);
 }
 
+/** The article body is already rendered in server blocks. Send only its header to the client. */
 export function serializeBlogPostDetail(post: {
   slug: string;
   title: string;
   excerpt: string;
-  content: string;
   publishedAt: Date;
-}): BlogPostDetailClient {
+}): BlogPostSummaryClient {
   return {
     slug: post.slug,
     title: post.title,
     excerpt: post.excerpt,
-    content: post.content,
     publishedAt: post.publishedAt.toISOString(),
   };
 }

@@ -41,6 +41,8 @@ export const CONTACT_COPY_DE: ContactCopy = {
   nextEyebrow: "Als Nächstes",
   nextTitle: "Schreiben Sie uns",
   writeEyebrow: "Schreiben",
+  enquiryGuide:
+    "Wann möchten Sie reisen, mit wie vielen Personen und ab welchem Hafen? Teilen Sie uns mit, ob Sie lieber in Luxor oder Assuan an Bord gehen. Wenn Sie zeitlich flexibel sind, genügt der gewünschte Reisemonat. Für einen privaten Charter nennen Sie uns bitte die Größe Ihrer Gruppe und den Anlass Ihrer Reise. Bei Fragen zu einer bestehenden Buchung geben Sie bitte Ihre Buchungsnummer an.",
   composeTitle: "Ihre Nachricht",
   submit: "Nachricht senden",
   cardTag: "Reservierung",

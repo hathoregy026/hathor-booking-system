@@ -47,6 +47,7 @@ export type ContactCopy = {
   nextEyebrow: string;
   nextTitle: string;
   writeEyebrow: string;
+  enquiryGuide: string;
   /** The form's own heading (the dashboard's form title sits above it). */
   composeTitle: string;
   submit: string;
@@ -130,6 +131,8 @@ export const CONTACT_COPY: Record<PublicLocale, ContactCopy> = {
     nextEyebrow: "Next",
     nextTitle: "Write to us",
     writeEyebrow: "Write",
+    enquiryGuide:
+      "Tell us when you’d like to sail, how many people are travelling and whether you plan to start in Luxor or Aswan. If your dates are flexible, a month or a range of dates will do. For a private charter, include your group size and any occasion you’re celebrating. For an existing reservation, please include your booking reference.",
     composeTitle: "Your message",
     submit: "Send Message",
     cardTag: "Reservations",
@@ -179,6 +182,8 @@ export const CONTACT_COPY: Record<PublicLocale, ContactCopy> = {
     nextEyebrow: "Il passo successivo",
     nextTitle: "Ci scriva",
     writeEyebrow: "Ci scriva",
+    enquiryGuide:
+      "Ci indichi quando desidera partire, quante persone viaggeranno con Lei e se preferisce imbarcarsi a Luxor o ad Assuan. Se le date sono flessibili, basta indicare il mese o il periodo che ha in mente. Per un charter privato, ci segnali il numero di ospiti e l’eventuale occasione da festeggiare. Se ha già prenotato, includa il codice di prenotazione.",
     composeTitle: "Il Suo messaggio",
     submit: "Invia il messaggio",
     cardTag: "Prenotazioni",

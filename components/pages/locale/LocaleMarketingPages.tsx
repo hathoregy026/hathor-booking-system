@@ -8,7 +8,7 @@ import { PartnersCompanyStrip } from "@/components/partners/PartnersCompanyStrip
 import { GuestReviews } from "@/components/public/GuestReviews";
 import { LocaleWebsiteText } from "@/components/public/LocaleWebsiteText";
 import { PublicCmsTextRuntime } from "@/components/public/PublicCmsTextRuntime";
-import { SiteImagesProvider } from "@/components/public/SiteImagesProvider";
+import { PublicSiteImages } from "@/components/public/PublicSiteImages";
 import { StandalonePageVisibilityShell } from "@/components/public/StandalonePageVisibilityShell";
 import { charterServiceNode } from "@/components/seo/charterService";
 import { HomeThreeStructuredData } from "@/components/seo/HomeThreeStructuredData";
@@ -84,7 +84,7 @@ export function LocaleCharterPage({ locale }: { locale: TranslatedLocale }) {
         image="/media/hathor/r2/charter-hero.webp"
         extra={[charterService]}
       />
-      <LocaleWebsiteText locale={locale}>
+      <LocaleWebsiteText locale={locale} section="charter">
         <CharterPageContent />
       </LocaleWebsiteText>
     </>
@@ -131,15 +131,15 @@ export async function LocaleGastronomyPage({ locale }: { locale: TranslatedLocal
         ]}
       />
       <PublicCmsTextRuntime
-        websiteText={localizeWebsiteText(cms.websiteText, locale)}
-        websiteTextMobile={localizeWebsiteText(cms.websiteTextMobile, locale)}
+        websiteText={localizeWebsiteText(cms.websiteText, locale, "gastronomy")}
+        websiteTextMobile={localizeWebsiteText(cms.websiteTextMobile, locale, "gastronomy")}
         typography={cms.typography}
         typographyMobile={cms.typographyMobile}
       >
         <GastronomyDiningRuntime />
-        <SiteImagesProvider images={cms.siteImages}>
+        <PublicSiteImages images={cms.siteImages}>
           <GastronomyPageContent />
-        </SiteImagesProvider>
+        </PublicSiteImages>
       </PublicCmsTextRuntime>
     </StandalonePageVisibilityShell>
   );

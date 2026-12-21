@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GastronomyPageContent } from "@/components/pages/GastronomyPageContent";
 import { GastronomyDiningRuntime } from "@/components/pages/GastronomyDiningRuntime";
-import { SiteImagesProvider } from "@/components/public/SiteImagesProvider";
+import { PublicSiteImages } from "@/components/public/PublicSiteImages";
 import { loadPublicCmsBundle } from "@/lib/public-cms-bundle";
 import { PublicCmsTextRuntime } from "@/components/public/PublicCmsTextRuntime";
 import { StandalonePageVisibilityShell } from "@/components/public/StandalonePageVisibilityShell";
@@ -47,9 +47,9 @@ export default async function GastronomyPage() {
         typographyMobile={cms.typographyMobile}
       >
         <GastronomyDiningRuntime />
-        <SiteImagesProvider images={cms.siteImages}>
+        <PublicSiteImages images={cms.siteImages}>
           <GastronomyPageContent />
-        </SiteImagesProvider>
+        </PublicSiteImages>
       </PublicCmsTextRuntime>
     </StandalonePageVisibilityShell>
   );

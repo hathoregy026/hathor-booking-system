@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -17,31 +18,28 @@ import { shouldSoftRefreshCms } from "@/lib/cms-soft-refresh";
 
 const WebsiteTextContext = createContext<WebsiteText>(DEFAULT_WEBSITE_TEXT);
 
+type TextSections = { [K in keyof WebsiteText]: Partial<WebsiteText[K]> };
+
+function withSections(base: WebsiteText, sections: TextSections): WebsiteText {
+  return {
+    home: { ...base.home, ...sections.home },
+    pages: { ...base.pages, ...sections.pages },
+  };
+}
+
 export function WebsiteTextProvider({
-  initial,
-  initialMobile,
+  desktopChanges,
+  mobileChanges,
   children,
 }: {
-  initial?: WebsiteText;
-  initialMobile?: WebsiteText;
+  desktopChanges: TextSections;
+  mobileChanges: TextSections;
   children: ReactNode;
 }) {
-  const [desktop, setDesktop] = useState<WebsiteText>(
-    initial ?? DEFAULT_WEBSITE_TEXT,
-  );
-  const [mobile, setMobile] = useState<WebsiteText>(
-    initialMobile ?? initial ?? DEFAULT_WEBSITE_TEXT,
-  );
+  const initial = useMemo(() => withSections(DEFAULT_WEBSITE_TEXT, desktopChanges), [desktopChanges]);
+  const initialMobile = useMemo(() => withSections(initial, mobileChanges), [initial, mobileChanges]);
+  const [preview, setPreview] = useState<{ desktop: WebsiteText; mobile: WebsiteText } | null>(null);
   const isPhone = useIsPhoneViewport();
-
-  useEffect(() => {
-    if (initial) setDesktop(initial);
-  }, [initial]);
-
-  useEffect(() => {
-    if (initialMobile) setMobile(initialMobile);
-    else if (initial) setMobile(initial);
-  }, [initial, initialMobile]);
 
   /* Soft refresh only for admin preview (?cmsRefresh=1 / ?logoTune=1). */
   useEffect(() => {
@@ -59,10 +57,10 @@ export function WebsiteTextProvider({
         };
         if (cancelled) return;
         const next = parseWebsiteText(data.settings);
-        setDesktop(next);
-        setMobile(
-          data.settingsMobile ? parseWebsiteText(data.settingsMobile) : next,
-        );
+        setPreview({
+          desktop: next,
+          mobile: data.settingsMobile ? parseWebsiteText(data.settingsMobile) : next,
+        });
       } catch {
         /* keep SSR / defaults */
       }
@@ -73,6 +71,8 @@ export function WebsiteTextProvider({
     };
   }, []);
 
+  const desktop = preview?.desktop ?? initial;
+  const mobile = preview?.mobile ?? initialMobile;
   return (
     <WebsiteTextContext.Provider value={isPhone ? mobile : desktop}>
       {children}

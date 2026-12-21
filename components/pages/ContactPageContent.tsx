@@ -332,6 +332,7 @@ export function ContactPageContent() {
             <h2 className="ce-display ce-display--l" data-anima-title>
               {formTitle}
             </h2>
+            <p className="ce-enquiry-guide">{t.enquiryGuide}</p>
           </header>
 
           <div className="ce-epilogue__board">

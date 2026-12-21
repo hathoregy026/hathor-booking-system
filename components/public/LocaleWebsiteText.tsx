@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { WebsiteTextProvider } from "@/components/public/WebsiteTextProvider";
+import { PublicWebsiteText } from "@/components/public/PublicCmsTextRuntime";
 import { localizeWebsiteText } from "@/lib/i18n/website-text";
 import type { PublicLocale } from "@/lib/i18n/locale";
 import { loadPublicCmsBundle } from "@/lib/public-cms-bundle";
+import type { WebsiteText } from "@/lib/website-text-shared";
 
 /**
  * Gives a translated page its own dashboard text: the live English with the
@@ -12,19 +13,21 @@ import { loadPublicCmsBundle } from "@/lib/public-cms-bundle";
  */
 export async function LocaleWebsiteText({
   locale,
+  section,
   children,
 }: {
   locale: PublicLocale;
+  section?: keyof WebsiteText["pages"];
   children: ReactNode;
 }) {
   if (locale === "en") return <>{children}</>;
   const cms = await loadPublicCmsBundle();
   return (
-    <WebsiteTextProvider
-      initial={localizeWebsiteText(cms.websiteText, locale)}
-      initialMobile={localizeWebsiteText(cms.websiteTextMobile, locale)}
+    <PublicWebsiteText
+      initial={localizeWebsiteText(cms.websiteText, locale, section)}
+      initialMobile={localizeWebsiteText(cms.websiteTextMobile, locale, section)}
     >
       {children}
-    </WebsiteTextProvider>
+    </PublicWebsiteText>
   );
 }

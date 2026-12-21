@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RoomDetailPage } from "@/components/pages/rooms/RoomDetailPage";
 import { GuestReviews } from "@/components/public/GuestReviews";
-import { SiteImagesProvider } from "@/components/public/SiteImagesProvider";
+import { PublicSiteImages } from "@/components/public/PublicSiteImages";
 import { PageStructuredData, hotelRoomNode } from "@/components/seo/PageStructuredData";
 import type { TranslatedLocale } from "@/lib/i18n/locale";
 import { LOCALE_CRUMBS, LOCALE_ROOM_PAGE_WORDS } from "@/lib/i18n/locale-pages";
@@ -75,9 +75,9 @@ export async function LocaleRoomPage({
           }),
         ]}
       />
-      <SiteImagesProvider images={cms.siteImages}>
+      <PublicSiteImages images={cms.siteImages}>
         <RoomDetailPage room={room} reviews={<GuestReviews placement="room" locale={locale} />} />
-      </SiteImagesProvider>
+      </PublicSiteImages>
     </>
   );
 }

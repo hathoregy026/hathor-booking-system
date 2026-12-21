@@ -2,7 +2,7 @@ import { GuestReviews } from "@/components/public/GuestReviews";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RoomDetailPage } from "@/components/pages/rooms/RoomDetailPage";
-import { SiteImagesProvider } from "@/components/public/SiteImagesProvider";
+import { PublicSiteImages } from "@/components/public/PublicSiteImages";
 import {
   PageStructuredData,
   hotelRoomNode,
@@ -76,9 +76,9 @@ export default async function RoomPage({
           }),
         ]}
       />
-      <SiteImagesProvider images={cms.siteImages}>
+      <PublicSiteImages images={cms.siteImages}>
         <RoomDetailPage room={room} reviews={<GuestReviews placement="room" />} />
-      </SiteImagesProvider>
+      </PublicSiteImages>
     </>
   );
 }

@@ -43,7 +43,7 @@ export async function LocaleVoyagesPage({
         breadcrumbs={breadcrumbs}
         extra={[boatTripNode({ path: config.path, ...config.trip })]}
       />
-      <LocaleWebsiteText locale={locale}>
+      <LocaleWebsiteText locale={locale} section="voyages">
         <VoyagesPageContent
           voyages={voyages}
           heroTitleLinesOverride={config.heroLines}

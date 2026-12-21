@@ -17,7 +17,6 @@ import {
   assignBlogImageNames,
   getBlogHeroImageName,
   getBlogSupportImageName,
-  type BlogPostDetailClient,
   type BlogPostSummaryClient,
 } from "@/lib/blog-display";
 import { blogCommercialLink } from "@/lib/seo/blog-commercial";
@@ -152,7 +151,7 @@ function Eyebrow({ children }: { children: ReactNode }) {
 const INTERLUDE_SHAPES = ["bleed", "pair", "inset"] as const;
 
 type BlogPostPageContentProps = {
-  post: BlogPostDetailClient;
+  post: BlogPostSummaryClient;
   heroImageName: string;
   related: BlogPostSummaryClient[];
   articleBlocks: ReactNode[];

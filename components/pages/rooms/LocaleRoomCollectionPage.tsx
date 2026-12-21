@@ -1,7 +1,7 @@
 import { GuestReviews } from "@/components/public/GuestReviews";
 import { RoomCollectionEditorialPage } from "@/components/pages/rooms/RoomCollectionEditorialPage";
 import { PublicCmsTextRuntime } from "@/components/public/PublicCmsTextRuntime";
-import { SiteImagesProvider } from "@/components/public/SiteImagesProvider";
+import { PublicSiteImages } from "@/components/public/PublicSiteImages";
 import { StandalonePageVisibilityShell } from "@/components/public/StandalonePageVisibilityShell";
 import { PageStructuredData, hotelRoomNode } from "@/components/seo/PageStructuredData";
 import type { TranslatedLocale } from "@/lib/i18n/locale";
@@ -30,6 +30,7 @@ export async function LocaleRoomCollectionPage({
   variant: RoomCollectionVariant;
 }) {
   const page = LOCALE_ROOM_COLLECTIONS[locale][variant];
+  const section = variant === "suites" ? "rooms" : variant;
   const cms = await loadPublicCmsBundle();
   const description =
     typeof page.metadata.description === "string" ? page.metadata.description : "";
@@ -52,10 +53,10 @@ export async function LocaleRoomCollectionPage({
         image={page.image}
         extra={[hotelRoomNode({ path: page.path, ...page.room })]}
       />
-      <SiteImagesProvider images={cms.siteImages}>
+      <PublicSiteImages images={cms.siteImages}>
         <PublicCmsTextRuntime
-          websiteText={localizeWebsiteText(cms.websiteText, locale)}
-          websiteTextMobile={localizeWebsiteText(cms.websiteTextMobile, locale)}
+          websiteText={localizeWebsiteText(cms.websiteText, locale, section)}
+          websiteTextMobile={localizeWebsiteText(cms.websiteTextMobile, locale, section)}
           typography={cms.typography}
           typographyMobile={cms.typographyMobile}
         >
@@ -65,7 +66,7 @@ export async function LocaleRoomCollectionPage({
             reviews={<GuestReviews placement="room" locale={locale} />}
           />
         </PublicCmsTextRuntime>
-      </SiteImagesProvider>
+      </PublicSiteImages>
     </StandalonePageVisibilityShell>
   );
 }

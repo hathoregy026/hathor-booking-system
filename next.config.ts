@@ -68,6 +68,19 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Development uses Turbopack. The production webpack build also compacts
+  // the static styles injected into the Suites iframe, which JS minifiers skip.
+  turbopack: {},
+  webpack(config, { dev, isServer }) {
+    if (!dev && !isServer) {
+      config.module.rules.push({
+        enforce: "pre",
+        test: /[\\/](?:lib[\\/](?:suites-(?:clone-layout-fix|mobile-design|reference-hero|typography-shared)|embedded-public-theme)\.ts|components[\\/]pages[\\/]SuitesNormalHomepagePage\.tsx)$/,
+        loader: require.resolve("./scripts/minify-suites-css.mjs"),
+      });
+    }
+    return config;
+  },
   // Unsubscribe URLs carry opaque opt-out capabilities; never print them in dev logs.
   logging: { incomingRequests: { ignore: [/^\/bulk-email\/unsubscribe(?:\?|$)/] } },
   outputFileTracingIncludes: {

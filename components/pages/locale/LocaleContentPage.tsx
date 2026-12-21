@@ -4,6 +4,7 @@ import { PageStructuredData } from "@/components/seo/PageStructuredData";
 import { LOCALE_CRUMBS } from "@/lib/i18n/locale-pages";
 import type { TranslatedLocale } from "@/lib/i18n/locale";
 import type { LocalePage } from "@/lib/i18n/pages-seo";
+import { pathnameToWebsiteTextPage } from "@/lib/website-text-page-key";
 
 /**
  * A translated content page: its structured data and breadcrumbs, then the
@@ -23,6 +24,10 @@ export function LocaleContentPage({
   plainText?: boolean;
   children: ReactNode;
 }) {
+  const key = pathnameToWebsiteTextPage(page.path);
+  const section = key === "home" || key === "royal_suites" || key === "luxury_cabins"
+    ? undefined
+    : key ?? undefined;
   return (
     <>
       <PageStructuredData
@@ -35,7 +40,9 @@ export function LocaleContentPage({
         ]}
         image={image}
       />
-      {plainText ? children : <LocaleWebsiteText locale={locale}>{children}</LocaleWebsiteText>}
+      {plainText ? children : (
+        <LocaleWebsiteText locale={locale} section={section}>{children}</LocaleWebsiteText>
+      )}
     </>
   );
 }

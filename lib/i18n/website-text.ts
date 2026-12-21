@@ -12,8 +12,17 @@ const PAGES_BY_LOCALE: Record<PublicLocale, Partial<WebsiteText["pages"]>> = {
 };
 
 /** The dashboard text for a language: its translated sections over the live English. */
-export function localizeWebsiteText(text: WebsiteText, locale: PublicLocale): WebsiteText {
+export function localizeWebsiteText(
+  text: WebsiteText,
+  locale: PublicLocale,
+  section?: keyof WebsiteText["pages"],
+): WebsiteText {
   const pages = PAGES_BY_LOCALE[locale];
+  // Standalone routes only need their own translation in the HTML payload.
+  if (section) {
+    const translated = pages[section];
+    return translated ? { ...text, pages: { ...text.pages, [section]: translated } } : text;
+  }
   if (!Object.keys(pages).length) return text;
   return { ...text, pages: { ...text.pages, ...pages } };
 }

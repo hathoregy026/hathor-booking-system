@@ -5,9 +5,9 @@ import { ComingSoonGate } from "@/components/public/ComingSoonGate";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { PageVisibilityProvider } from "@/components/public/PageVisibilityProvider";
 import { HeroLogoSettingsProvider } from "@/components/public/HeroLogoSettingsProvider";
-import { SiteImagesProvider } from "@/components/public/SiteImagesProvider";
-import { TypographySettingsProvider } from "@/components/public/TypographySettingsProvider";
-import { WebsiteTextProvider } from "@/components/public/WebsiteTextProvider";
+import { PublicSiteImages } from "@/components/public/PublicSiteImages";
+import { PublicTypographyStyle, TypographySettingsProvider } from "@/components/public/TypographySettingsProvider";
+import { PublicWebsiteText } from "@/components/public/PublicCmsTextRuntime";
 import { WebsiteTextPageScope } from "@/components/public/WebsiteTextPageScope";
 import { loadPublicCmsBundle } from "@/lib/public-cms-bundle";
 import { getCabinPriceTable } from "@/lib/cabin-prices";
@@ -20,11 +20,7 @@ import {
   heroLogoTuneToNarrowImportantCss,
 } from "@/lib/hero-logo-tune-shared";
 import { hieroglyphTuneToImportantCss } from "@/lib/hieroglyph-tune-shared";
-import { typographyToImportantCss } from "@/lib/typography-settings-shared";
-import {
-  combineDesktopAndPhoneCss,
-  combineDesktopAndNarrowCss,
-} from "@/lib/admin-device-preview";
+import { combineDesktopAndNarrowCss } from "@/lib/admin-device-preview";
 import "../hathor-fonts.css";
 import "../public.css";
 import "../site-footer.css";
@@ -144,10 +140,6 @@ export default async function PublicSiteLayout({
     ["--font-hathor-display" as string]: '"Gamgote", Georgia, serif',
   } as CSSProperties;
 
-  const typographyCss = combineDesktopAndPhoneCss(
-    typographyToImportantCss(cms.typography),
-    typographyToImportantCss(cms.typographyMobile),
-  );
   const logoTuneCss = combineDesktopAndNarrowCss(
     heroLogoTuneToImportantCss(cms.heroLogoTune),
     heroLogoTuneToNarrowImportantCss(cms.heroLogoTuneMobile),
@@ -162,12 +154,7 @@ export default async function PublicSiteLayout({
       style={displayFontStyle}
     >
       {siteIsLive ? (
-        <style
-          data-hathor-typography-ssr
-          dangerouslySetInnerHTML={{
-            __html: safeStyleText(typographyCss),
-          }}
-        />
+        <PublicTypographyStyle desktop={cms.typography} mobile={cms.typographyMobile} />
       ) : null}
       {siteIsLive ? (
         <style
@@ -189,12 +176,12 @@ export default async function PublicSiteLayout({
         desktopPartsVariant={cms.heroLogoTune.partsVariant}
         mobilePartsVariant={cms.heroLogoTuneMobile.partsVariant}
       >
-        <SiteImagesProvider images={cms.siteImages}>
+        <PublicSiteImages images={cms.siteImages}>
           <TypographySettingsProvider
             initial={cms.typography}
             initialMobile={cms.typographyMobile}
           >
-            <WebsiteTextProvider
+            <PublicWebsiteText
               initial={cms.websiteText}
               initialMobile={cms.websiteTextMobile}
             >
@@ -213,9 +200,9 @@ export default async function PublicSiteLayout({
                   </OccasionsProvider>
                 </ComingSoonGate>
               </PageVisibilityProvider>
-            </WebsiteTextProvider>
+            </PublicWebsiteText>
           </TypographySettingsProvider>
-        </SiteImagesProvider>
+        </PublicSiteImages>
       </HeroLogoSettingsProvider>
     </div>
   );

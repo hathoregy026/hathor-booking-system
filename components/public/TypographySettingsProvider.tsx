@@ -10,9 +10,11 @@ import {
   type ReactNode,
 } from "react";
 import { combineDesktopAndPhoneCss } from "@/lib/admin-device-preview";
+import { safeStyleText } from "@/lib/safe-style";
 import { useIsPhoneViewport } from "@/hooks/useIsPhoneViewport";
 import {
   DEFAULT_TYPOGRAPHY_SETTINGS,
+  phoneTypographyCss,
   typographyToImportantCss,
   typographyToInlineStyle,
   type TypographyRole,
@@ -29,6 +31,30 @@ const TypographySettingsContext = createContext<TypographySettings>(
   DEFAULT_TYPOGRAPHY_SETTINGS,
 );
 
+function responsiveCss(desktop: TypographySettings, mobile: TypographySettings) {
+  return combineDesktopAndPhoneCss(
+    typographyToImportantCss(desktop),
+    phoneTypographyCss(desktop, mobile),
+  );
+}
+
+/** Server-render the style here so Flight references the provider settings
+ * instead of embedding a second copy of the complete stylesheet. */
+export function PublicTypographyStyle({
+  desktop,
+  mobile,
+}: {
+  desktop: TypographySettings;
+  mobile: TypographySettings;
+}) {
+  return (
+    <style
+      data-hathor-typography-ssr
+      dangerouslySetInnerHTML={{ __html: safeStyleText(responsiveCss(desktop, mobile)) }}
+    />
+  );
+}
+
 function applyLiveCss(
   desktop: TypographySettings,
   mobile: TypographySettings,
@@ -40,10 +66,7 @@ function applyLiveCss(
     el.id = STYLE_ID;
     document.head.appendChild(el);
   }
-  el.textContent = combineDesktopAndPhoneCss(
-    typographyToImportantCss(desktop),
-    typographyToImportantCss(mobile),
-  );
+  el.textContent = responsiveCss(desktop, mobile);
   /* Keep last in <head> so it beats bundled page CSS. */
   document.head.appendChild(el);
   /* Amenities Sequence colours must stay after this sheet. */
@@ -60,28 +83,18 @@ export function TypographySettingsProvider({
   initialMobile?: TypographySettings;
   children: ReactNode;
 }) {
-  const [desktop, setDesktop] = useState<TypographySettings>(
-    initial ?? DEFAULT_TYPOGRAPHY_SETTINGS,
-  );
-  const [mobile, setMobile] = useState<TypographySettings>(
-    initialMobile ?? initial ?? DEFAULT_TYPOGRAPHY_SETTINGS,
-  );
+  const [preview, setPreview] = useState<{
+    desktop: TypographySettings;
+    mobile: TypographySettings;
+  } | null>(null);
+  const desktop = preview?.desktop ?? initial ?? DEFAULT_TYPOGRAPHY_SETTINGS;
+  const mobile = preview?.mobile ?? initialMobile ?? desktop;
   const isPhone = useIsPhoneViewport();
-
-  useEffect(() => {
-    if (initial) setDesktop(initial);
-  }, [initial]);
-
-  useEffect(() => {
-    if (initialMobile) setMobile(initialMobile);
-    else if (initial) setMobile(initial);
-  }, [initial, initialMobile]);
 
   /*
    * The public layout already renders these exact settings as a <style> in the
-   * body, after every stylesheet in <head>, so it decides the cascade. A second
-   * copy here only doubled ~57KB of !important rules in every page's style
-   * work. The sheet is written only when there is no server copy, or when a
+   * body, after every stylesheet in <head>, so it decides the cascade.
+   * The sheet is written only when there is no server copy, or when a
    * dashboard preview has fetched newer settings. Before paint either way, so
    * the homepage never flashes ink/uppercase defaults.
    */
@@ -120,8 +133,7 @@ export function TypographySettingsProvider({
         const nextMobile = data.settingsMobile
           ? parseTypographySettings(data.settingsMobile)
           : next;
-        setDesktop(next);
-        setMobile(nextMobile);
+        setPreview({ desktop: next, mobile: nextMobile });
       } catch {
         /* keep SSR / defaults */
       }
