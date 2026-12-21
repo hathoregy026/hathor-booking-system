@@ -60,6 +60,12 @@ export function SuitesGuide({ locale, copy }: { locale: PublicLocale; copy: Suit
             <small>{rooms[key][1]}</small>
             <h3><a href={localizedHref(href, locale)}>{rooms[key][0]}</a></h3>
             <p>{words[key]}</p>
+            {key === "cabins" && (
+              <>
+                <a href={localizedHref("/rooms/luxury-king-room", locale)}>Luxury King Bed</a>
+                <a href={localizedHref("/rooms/luxury-twin-room", locale)}>Luxury Twin Bed</a>
+              </>
+            )}
           </section>
         ))}
         <section>

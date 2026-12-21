@@ -9,6 +9,7 @@ import { breadcrumbList } from "@/components/seo/PageStructuredData";
 import {
   getBlogArticleImageNames,
   getBlogHeroImageName,
+  relatedBlogPosts,
   serializeBlogPostDetail,
   serializeBlogPostSummaries,
 } from "@/lib/blog-display";
@@ -115,9 +116,7 @@ export async function LocaleBlogPostPage({
   );
 
   const related = serializeBlogPostSummaries(
-    blogPostsListedIn(await getPublishedBlogPosts(), locale)
-      .filter((entry) => entry.slug !== post.slug)
-      .slice(0, 3),
+    relatedBlogPosts(blogPostsListedIn(await getPublishedBlogPosts(), locale), post.slug),
   ).map((entry) => blogPostIn(entry, locale));
 
   const path = `/${locale}/blogs/${post.slug}`;

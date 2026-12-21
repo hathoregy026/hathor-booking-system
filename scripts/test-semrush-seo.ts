@@ -7,7 +7,8 @@ import { BLOG_POSTS_RU } from "@/lib/i18n/blog-posts-ru";
 import { blogSearchTitle } from "@/lib/i18n/blog-search-titles";
 import { localizeWebsiteText } from "@/lib/i18n/website-text";
 import { DEFAULT_WEBSITE_TEXT } from "@/lib/website-text-shared";
-import { serializeBlogPostDetail } from "@/lib/blog-display";
+import { relatedBlogPosts, serializeBlogPostDetail } from "@/lib/blog-display";
+import { blogPostsListedIn } from "@/lib/i18n/blog-posts";
 import {
   DEFAULT_TYPOGRAPHY_SETTINGS,
   phoneTypographyCss,
@@ -92,6 +93,23 @@ test("the article client receives no duplicate body", () => {
   assert.deepEqual(serializeBlogPostDetail(post), {
     slug: post.slug, title: post.title, excerpt: post.excerpt, publishedAt: post.publishedAt.toISOString(),
   });
+});
+
+test("the published journal has three relevant incoming recommendations per article and language", () => {
+  for (const locale of PUBLIC_LOCALES) {
+    const posts = blogPostsListedIn(BLOG_POSTS, locale);
+    const incoming = new Map(posts.map(({ slug }) => [slug, 0]));
+    for (const { slug } of posts) {
+      const links = relatedBlogPosts(posts, slug).map((post) => post.slug);
+      assert.equal(new Set(links).size, 3);
+      assert.ok(!links.includes(slug));
+      for (const link of links) incoming.set(link, (incoming.get(link) ?? 0) + 1);
+    }
+    for (const count of incoming.values()) assert.equal(count, 3);
+  }
+  const small = [{ slug: "first" }, { slug: "second" }];
+  assert.deepEqual(relatedBlogPosts(small, "first"), [small[1]]);
+  assert.deepEqual(relatedBlogPosts(small.slice(0, 1), "first"), []);
 });
 
 test("a scoped translation matches the full translation and keeps unrelated CMS edits", () => {

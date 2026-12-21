@@ -7,6 +7,7 @@ import { breadcrumbList } from "@/components/seo/PageStructuredData";
 import {
   getBlogArticleImageNames,
   getBlogHeroImageName,
+  relatedBlogPosts,
   serializeBlogPostDetail,
   serializeBlogPostSummaries,
 } from "@/lib/blog-display";
@@ -89,9 +90,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   );
 
   const related = serializeBlogPostSummaries(
-    (await getPublishedBlogPosts())
-      .filter((entry) => entry.slug !== post.slug)
-      .slice(0, 3),
+    relatedBlogPosts(await getPublishedBlogPosts(), post.slug),
   );
 
   const pageUrl = seoAbsoluteUrl(`/blogs/${post.slug}`);

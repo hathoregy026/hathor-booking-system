@@ -14,6 +14,36 @@ export type BlogPostSummaryClient = {
   publishedAt: string;
 };
 
+// Slugs are shared across translations. Arrange the published articles in
+// reading order so older guides remain reachable from the newest ones.
+const JOURNAL_TOPICS = [
+  /choose|what-is|why-choose|different|cost|luxury-travel/,
+  /clothes|pack|best-time|tips|safe|cabin/,
+  /relaxing|unplugged|sleeping|slow-travel|honeymoon|time-travel/,
+  /history-of-dahabiya|trade-route|spiritual/,
+  /west-bank|memnon|valley-of-the-kings|hatshepsut/,
+  /east-bank|luxor-temple|karnak|explore-luxor/,
+  /esna|edfu|kom-ombo/,
+  /philae|aswan-high-dam|nubian|gems-of-aswan/,
+  /islands|hidden-gems|untouched|secret-spots/,
+];
+
+export function relatedBlogPosts<T extends { slug: string }>(posts: readonly T[], slug: string): T[] {
+  const ordered = posts.map((post) => ({
+    post, topic: JOURNAL_TOPICS.findIndex((topic) => topic.test(post.slug)),
+  })).sort((a, b) => a.topic - b.topic || a.post.slug.localeCompare(b.post.slug, "en"));
+  const index = ordered.findIndex(({ post }) => post.slug === slug);
+  if (index < 0) return posts.slice(0, 3);
+  // Neighbours in both directions keep the reading list connected. Wrap at
+  // the ends, including when some translations have not yet been published.
+  const result = new Map<string, T>();
+  for (const offset of [1, -1, 2]) {
+    const { post } = ordered[(index + offset + ordered.length) % ordered.length];
+    if (post.slug !== slug) result.set(post.slug, post);
+  }
+  return [...result.values()];
+}
+
 export function serializeBlogPostSummaries(
   posts: Array<{
     slug: string;

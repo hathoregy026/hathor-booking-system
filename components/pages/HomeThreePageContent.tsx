@@ -711,6 +711,7 @@ export function HomeThreePageContent({
                                       <p className="h3-berth__blurb">{s.note}</p>
                                       <Link href={localHref(s.href)} className="h3-berth__more">
                                         {t.chart.readMore}
+                                        <span className="sr-only"> — {s.name}</span>
                                       </Link>
                                     </li>
                                   ))}

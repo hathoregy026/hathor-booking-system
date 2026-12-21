@@ -4,7 +4,7 @@ import type {
 } from "@/lib/terms-and-conditions-content";
 import { PUBLIC_CONTACT } from "@/lib/public-contact";
 import { TermsPageToc } from "@/components/pages/TermsPageToc";
-import type { PublicLocale } from "@/lib/i18n/locale";
+import { localizedHref, type PublicLocale } from "@/lib/i18n/locale";
 import { TERMS_COPY, type TermsCopy } from "@/lib/i18n/terms-copy";
 
 function TermsList({ items }: { items: readonly TermsListItem[] }) {
@@ -20,7 +20,7 @@ function TermsList({ items }: { items: readonly TermsListItem[] }) {
   );
 }
 
-function TermsSectionBlock({ section, t }: { section: TermsSection; t: TermsCopy }) {
+function TermsSectionBlock({ section, t, locale }: { section: TermsSection; t: TermsCopy; locale: PublicLocale }) {
   return (
     <section
       id={section.id}
@@ -79,7 +79,7 @@ function TermsSectionBlock({ section, t }: { section: TermsSection; t: TermsCopy
             </p>
             <p className="tc-contact__line ce-meta-copy">
               <span className="tc-contact__key">{t.website}</span>{" "}
-              <a href="https://www.hathorcruise.com/">https://www.hathorcruise.com/</a>
+              <a href={localizedHref("/", locale)}>Hathor Dahabiya</a>
             </p>
           </address>
         ) : null}
@@ -133,7 +133,7 @@ export function TermsAndConditionsPageContent({
 
           <div className="tc-document">
             {t.sections.map((section) => (
-              <TermsSectionBlock key={section.id} section={section} t={t} />
+              <TermsSectionBlock key={section.id} section={section} t={t} locale={locale} />
             ))}
           </div>
         </div>
