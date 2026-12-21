@@ -1,16 +1,12 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import type { ComponentPropsWithoutRef } from "react";
 import { usePublicLocale } from "@/hooks/usePublicLocale";
 import { PUBLIC_LOCALE_HTML_LANG } from "@/lib/i18n/locale";
 
-/** Keeps `<html lang>` on the visitor's language across client-side navigation. */
-export function HtmlLangSync() {
+/** usePathname is available during prerender and on subsequent navigations.
+ * The outer document stays static without using request headers or cookies. */
+export function LocalizedHtml(props: Omit<ComponentPropsWithoutRef<"html">, "lang">) {
   const locale = usePublicLocale();
-
-  useLayoutEffect(() => {
-    document.documentElement.lang = PUBLIC_LOCALE_HTML_LANG[locale];
-  }, [locale]);
-
-  return null;
+  return <html {...props} lang={PUBLIC_LOCALE_HTML_LANG[locale]} />;
 }

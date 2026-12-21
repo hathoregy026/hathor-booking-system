@@ -1,12 +1,11 @@
 import { localizedGuide } from "@/lib/i18n/route-copy";
 import { GUIDE_VOYAGES } from "@/lib/home-guide-content";
 import {
-  indexedSiteLanguages,
   localizedHref,
   PUBLIC_LOCALE_HTML_LANG,
   type PublicLocale,
 } from "@/lib/i18n/locale";
-import { SEO_DEFAULT_OG_IMAGE, SEO_PLACE_WORDS, SEO_SITE_ORIGIN } from "@/lib/seo/site";
+import { SEO_DEFAULT_OG_IMAGE, SEO_SITE_ORIGIN } from "@/lib/seo/site";
 
 const SITE = SEO_SITE_ORIGIN;
 
@@ -109,7 +108,7 @@ const LOWEST_FROM_CENTS = GUIDE_VOYAGES.length
   ? Math.min(...GUIDE_VOYAGES.map((voyage) => voyage.fromCents))
   : 0;
 
-function voyageTrip(nights: number, name: string, url: string) {
+function voyageTrip(nights: number, name: string, url: string, locale: PublicLocale) {
   const voyage = GUIDE_VOYAGES.find((entry) => entry.nights === nights);
   return {
     "@type": "TouristTrip",
@@ -121,9 +120,8 @@ function voyageTrip(nights: number, name: string, url: string) {
         "@type": "Offer",
         price: (voyage.fromCents / 100).toFixed(2),
         priceCurrency: "USD",
-        url: `${SITE}/cruises-list`,
-        availability: "https://schema.org/InStock",
-        description: "Per cabin for the whole voyage, taxes and service charges included",
+        url: `${SITE}${localizedHref("/cruises-list", locale)}`,
+        description: localizedGuide(locale).note,
       },
     } : {}),
   };
@@ -148,14 +146,6 @@ export function HomeThreeStructuredData({ locale = "en" }: { locale?: PublicLoca
       breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
     },
     {
-      "@type": "WebSite",
-      "@id": `${SITE}/#website`,
-      url: `${SITE}/`,
-      name: "Hathor Dahabiya",
-      inLanguage: indexedSiteLanguages(),
-      publisher: { "@id": `${SITE}/#organization` },
-    },
-    {
       "@type": "ImageObject",
       "@id": `${PAGE_URL}#primaryimage`,
       url: `${SITE}${SEO_DEFAULT_OG_IMAGE.url}`,
@@ -167,22 +157,6 @@ export function HomeThreeStructuredData({ locale = "en" }: { locale?: PublicLoca
       itemListElement: [
         { "@type": "ListItem", position: 1, name: words.home, item: PAGE_URL },
       ],
-    },
-    {
-      "@type": "TravelAgency",
-      "@id": `${SITE}/#organization`,
-      name: "Hathor Cruise",
-      url: `${SITE}/`,
-      email: "reservations@hathorcruise.com",
-      telephone: "+201270496896",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: SEO_PLACE_WORDS[locale].streetAddress,
-        addressLocality: SEO_PLACE_WORDS[locale].addressLocality,
-        addressCountry: "EG",
-      },
-      areaServed: { "@type": "Country", name: SEO_PLACE_WORDS[locale].country },
-      openingHours: "Sa-Th 09:00-17:00",
     },
     {
       "@type": "BoatTrip",
@@ -209,17 +183,19 @@ export function HomeThreeStructuredData({ locale = "en" }: { locale?: PublicLoca
       itemListElement: [
         { nights: 3, name: words.voyages[0], url: pageUrl("/voyages/aswan-to-luxor") },
         { nights: 4, name: words.voyages[1], url: pageUrl("/voyages/luxor-to-aswan") },
-        { nights: 7, name: words.voyages[2], url: pageUrl("/voyages") },
+        { nights: 7, name: words.voyages[2], url: pageUrl("/voyages/luxor-aswan-luxor") },
       ].map((voyage, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: voyage.name,
         url: voyage.url,
-        item: voyageTrip(voyage.nights, voyage.name, voyage.url),
+        item: voyageTrip(voyage.nights, voyage.name, voyage.url, locale),
       })),
     },
     {
       "@type": "FAQPage",
+      inLanguage: PUBLIC_LOCALE_HTML_LANG[locale],
+      isPartOf: { "@id": `${PAGE_URL}#webpage` },
       "@id": `${PAGE_URL}#faq`,
       /* The same questions the guide shows on the page (lib/home-guide-content),
          so the markup never describes content a visitor cannot see. */

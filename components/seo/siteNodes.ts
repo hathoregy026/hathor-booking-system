@@ -23,6 +23,7 @@ export function organizationNode(locale: PublicLocale = "en") {
     url: origin,
     email: SEO_CONTACT.email,
     telephone: SEO_CONTACT.telephone,
+    openingHours: "Sa-Th 09:00-17:00",
     logo: seoAbsoluteUrl(SEO_LOGO_PATH),
     image: seoAbsoluteUrl(SEO_DEFAULT_OG_IMAGE.url),
     address: {

@@ -175,7 +175,7 @@ const EN: HomeCopy = {
     label: "Hathor Dahabiya",
     navLabel: "This page",
     nav: [
-      { href: "/cruises", label: "Cruises" },
+      { href: "/cruises-list", label: "Cruises" },
       { href: "/voyages", label: "Voyages" },
       { href: "/suites", label: "Suites" },
       { href: "/contact", label: "Contact" },

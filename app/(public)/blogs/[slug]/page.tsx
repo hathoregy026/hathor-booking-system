@@ -19,6 +19,7 @@ import {
   getPublishedBlogPosts,
 } from "@/lib/blog-posts";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { blogSearchTitle } from "@/lib/i18n/blog-search-titles";
 import { clipMetaDescription, seoAbsoluteUrl } from "@/lib/seo/site";
 import "../../../article-editorial.css";
 import "../../../editorial-chrome.css";
@@ -45,7 +46,7 @@ export async function generateMetadata({
   const imageUrl = "/media/hathor/r2/blog-hero.webp";
 
   return buildPageMetadata({
-    title: `${post.title} | Hathor Journal`,
+    title: blogSearchTitle("en", post.slug, post.title),
     description: clipMetaDescription(post.excerpt),
     path: `/blogs/${post.slug}`,
     ogType: "article",
@@ -106,14 +107,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             {
               "@type": "BlogPosting",
               "@id": `${pageUrl}#article`,
+              url: pageUrl,
               headline: post.title,
               description,
               datePublished: post.publishedAt.toISOString(),
-              dateModified: post.publishedAt.toISOString(),
               inLanguage: "en",
               mainEntityOfPage: pageUrl,
               image: seoAbsoluteUrl("/media/hathor/r2/blog-hero.webp"),
-              author: { "@type": "Organization", name: "Hathor Dahabiya" },
+              author: { "@id": `${origin}#organization` },
               publisher: { "@id": `${origin}#organization` },
             },
             breadcrumbList(`/blogs/${post.slug}`, [

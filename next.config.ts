@@ -68,6 +68,8 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Keep metadata in <head> even for readers that never execute page scripts.
+  htmlLimitedBots: /.*/,
   // Development uses Turbopack. The production webpack build also compacts
   // the static styles injected into the Suites iframe, which JS minifiers skip.
   turbopack: {},

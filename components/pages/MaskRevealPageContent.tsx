@@ -357,7 +357,7 @@ export function MaskRevealPageContent() {
   const filtersBody = (
     <>
       <div className="mr-filters__title-row">
-        <h1 className="mr-filters__title">{pageTitle}</h1>
+        <h2 className="mr-filters__title">{pageTitle}</h2>
         <button
           type="button"
           className="mr-filters__close"

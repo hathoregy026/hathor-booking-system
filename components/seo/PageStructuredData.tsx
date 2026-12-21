@@ -48,7 +48,6 @@ export function PageStructuredData({
       url: pageUrl,
       name,
       description,
-      /* `/it/…` pages are Italian; everything else English. */
       inLanguage: PUBLIC_LOCALE_HTML_LANG[splitLocalePath(path).locale],
       isPartOf: { "@id": `${origin}#website` },
       about: { "@id": `${origin}#organization` },

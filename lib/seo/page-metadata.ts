@@ -179,7 +179,7 @@ export const CRUISES_LIST_SEO = buildPageMetadata({
 
 export const BLOGS_SEO = buildPageMetadata({
   /* Restores the phrase hathorcruise.com/blogs ranked with. */
-  title: "Luxury Nile Cruise Egypt Blog | Dahabiya Travel Tips & Stories",
+  title: "Luxury Nile Cruise Egypt Blog | Dahabiya Travel Tips",
   description:
     "Luxury Nile cruise Egypt travel tips and stories: when to sail a Dahabiya, Luxor and Aswan temples, packing, cabins and the slower rhythm of Hathor voyages.",
   path: SEO_KEYWORD_MAP.blogs.path,

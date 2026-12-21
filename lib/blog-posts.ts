@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { isValidBlogSlug } from "@/lib/blog-slug";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseAdminClient } from "@/lib/supabase-server";
@@ -138,7 +139,8 @@ export async function getPublishedBlogPosts(): Promise<BlogPostSummary[]> {
   }
 }
 
-export async function getPublishedBlogPostBySlug(
+/** Share one read between metadata and article rendering within a request. */
+export const getPublishedBlogPostBySlug = cache(async function getPublishedBlogPostBySlug(
   slug: string,
 ): Promise<BlogPostDetail | null> {
   if (!isValidBlogSlug(slug)) {
@@ -168,4 +170,4 @@ export async function getPublishedBlogPostBySlug(
     console.error("[blog-posts] failed to load post:", fallbackError);
     return null;
   }
-}
+});

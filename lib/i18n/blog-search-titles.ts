@@ -1,7 +1,17 @@
-import type { TranslatedLocale } from "@/lib/i18n/locale";
+import type { PublicLocale } from "@/lib/i18n/locale";
 
 /** Short search variants keep the full editorial heading on the article and in JSON-LD. */
-const ARTICLE_SEARCH_TITLES: Record<TranslatedLocale, Record<string, string>> = {
+const ARTICLE_SEARCH_TITLES: Record<PublicLocale, Record<string, string>> = {
+  en: {
+    "the-most-relaxing-way-to-explore-egypt-sailing-the-nile": "Slow Travel in Egypt by Nile Sailboat",
+    "what-is-a-dahabiya-nile-cruise-complete-beginner-guide": "What Is a Dahabiya Nile Cruise? A Beginner’s Guide",
+    "why-the-nile-was-the-most-important-trade-route-in-ancient-egypt": "How the Nile Shaped Trade in Ancient Egypt",
+    "luxury-travel-in-egypt-what-to-expect-on-a-dahabiya-cruise": "What to Expect on a Luxury Dahabiya Cruise",
+    "sailing-from-aswan-to-luxor-on-a-dahabiya-nile-cruise": "Aswan to Luxor by Dahabiya",
+    "5-quiet-nile-spots-for-stunning-honeymoon-captures": "5 Quiet Nile Spots for Honeymoon Photos",
+    "best-places-to-visit-along-the-nile-with-a-dahabiya-cruise": "Best Places to Visit on a Dahabiya Nile Cruise",
+    "nile-cruise-or-luxury-dahabiya-which-one-to-choose": "Nile Cruise Ship or Dahabiya? How to Choose",
+  },
   de: {
     "the-most-relaxing-way-to-explore-egypt-sailing-the-nile": "Ägypten in Ruhe erleben – Segeln auf dem Nil",
     "best-clothes-for-nile-cruise-weather-in-egypt": "Kleidung und Wetter auf der Nilkreuzfahrt",
@@ -42,7 +52,7 @@ const ARTICLE_SEARCH_TITLES: Record<TranslatedLocale, Record<string, string>> = 
   },
 };
 
-export function blogSearchTitle(locale: TranslatedLocale, slug: string, heading: string) {
+export function blogSearchTitle(locale: PublicLocale, slug: string, heading: string) {
   const title = ARTICLE_SEARCH_TITLES[locale][slug] ?? heading;
   const branded = `${title} | Hathor Journal`;
   return branded.length <= 60 ? branded : `${title} | Hathor`;

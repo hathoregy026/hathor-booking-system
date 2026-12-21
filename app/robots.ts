@@ -5,6 +5,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        // Search and AI search crawlers share the same public routes and
+        // exclusions. A separate allow-all group would lose these exclusions.
         userAgent: "*",
         allow: "/",
         disallow: [

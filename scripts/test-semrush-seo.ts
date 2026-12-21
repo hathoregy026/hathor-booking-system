@@ -14,6 +14,64 @@ import {
   typographyToImportantCss,
 } from "@/lib/typography-settings-shared";
 import { PUBLIC_CONTACT } from "@/lib/public-contact";
+import {
+  PUBLIC_LOCALES, TRANSLATED_PATHS, hreflangAlternates, indexedSiteLanguages,
+  localizedHref, splitLocalePath,
+} from "@/lib/i18n/locale";
+import { discoveryGuide } from "@/lib/seo/discovery-guide";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { localizedGuide } from "@/lib/i18n/route-copy";
+import { SEO_SITE_ORIGIN } from "@/lib/seo/site";
+import { BLOG_POSTS } from "@/scripts/data/blog-posts";
+
+test("public URLs are self-canonical with reciprocal language links and an English default", () => {
+  assert.deepEqual(indexedSiteLanguages(), ["en", "it", "de", "ru"]);
+  const paths = TRANSLATED_PATHS.ru.filter((path) => !path.startsWith("/booking"));
+  for (const path of paths) {
+    const group = hreflangAlternates(path);
+    assert.ok(group);
+    assert.equal(group["x-default"], path);
+    for (const locale of PUBLIC_LOCALES) {
+      const url = localizedHref(path, locale);
+      assert.equal(group[locale], url);
+      assert.equal(splitLocalePath(url).locale, locale);
+      const metadata = buildPageMetadata({ path: url, title: "Hathor", description: "Hathor" });
+      assert.deepEqual(metadata.alternates, { canonical: url, languages: group });
+      assert.ok(typeof metadata.robots === "object" && metadata.robots?.index);
+    }
+  }
+  assert.equal(hreflangAlternates("/blogs/english-only-post"), undefined);
+  const hidden = buildPageMetadata({ title: "Hathor", description: "", path: "/ru/booking", index: false });
+  assert.ok(typeof hidden.robots === "object" && hidden.robots?.index === false);
+});
+
+test("AI discovery guides use the visible FAQ and keep links in the reader’s language", async () => {
+  for (const locale of PUBLIC_LOCALES) {
+    const guide = localizedGuide(locale);
+    const response = discoveryGuide(locale);
+    const text = await response.text();
+    assert.equal(response.headers.get("content-language"), locale);
+    assert.ok(text.includes(guide.intro));
+    for (const item of guide.faq) assert.ok(text.includes(item.answer));
+    for (const item of guide.voyages) assert.ok(text.includes(localizedHref(item.href, locale)));
+    const guides = new Set<string>();
+    for (const [, href] of text.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
+      const url = new URL(href);
+      assert.equal(url.origin, SEO_SITE_ORIGIN);
+      const target = splitLocalePath(url.pathname);
+      if (target.path === "/llms.txt") guides.add(target.locale);
+      else assert.equal(target.locale, locale, href);
+      assert.doesNotMatch(target.path, /^\/(booking|admin|api)\b/);
+    }
+    assert.deepEqual(guides, new Set(PUBLIC_LOCALES));
+  }
+});
+
+test("English journal titles fit the same search budget as translations", () => {
+  const titles = BLOG_POSTS.map(({ slug, title }) => blogSearchTitle("en", slug, title));
+  for (const title of titles) assert.ok(title.length <= 60, title);
+  assert.equal(new Set(titles).size, titles.length);
+});
 
 test("translated journal titles are unique, fit the title budget and differ from the H1", () => {
   const posts = { de: BLOG_POSTS_DE, it: BLOG_POSTS_IT, ru: BLOG_POSTS_RU };

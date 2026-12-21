@@ -41,7 +41,11 @@ export type BuildPageMetadataInput = {
  * A page that exists in English only gets exactly what it had before.
  */
 
-const INDEXABLE_ROBOTS = { index: true, follow: true } as const;
+const INDEXABLE_ROBOTS = {
+  index: true,
+  follow: true,
+  "max-image-preview": "large",
+} as const;
 const NOINDEX_ROBOTS = { index: false, follow: true } as const;
 
 export function buildPageMetadata({

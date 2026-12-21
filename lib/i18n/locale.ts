@@ -81,8 +81,7 @@ export const LOCALE_INDEXED: Record<TranslatedLocale, boolean> = {
   /* Italian and German opened to search on 24 November 2026. */
   it: true,
   de: true,
-  /* Off until Hathor opens Russian to search; see docs/russian-review.md. */
-  ru: false,
+  ru: true,
 };
 
 /** `og:locale` value per language. */
@@ -188,17 +187,6 @@ export function localizedHref(href: string, locale: PublicLocale): string {
   return target ? `${target}${rest}` : href;
 }
 
-/**
- * Blocking script for <head>: the root layout is shared by every language and
- * must stay static, so `<html lang>` is set from the address before paint.
- */
-export function getHtmlLangBlockingScript(): string {
-  const langs = Object.fromEntries(
-    PREFIXED_LOCALES.map((locale) => [locale, PUBLIC_LOCALE_HTML_LANG[locale]]),
-  );
-  return `(function(){try{var m=/^\\/([a-z]{2})(?=\\/|$)/.exec(location.pathname||"");var l=${JSON.stringify(langs)};if(m&&l[m[1]])document.documentElement.lang=l[m[1]];}catch(e){}})();`;
-}
-
 export function isLocaleIndexed(locale: PublicLocale): boolean {
   return locale === "en" || LOCALE_INDEXED[locale];
 }
@@ -233,8 +221,6 @@ export function hreflangAlternates(path: string): Record<string, string> | undef
 }
 
 /** Languages open to search — the site's `inLanguage` in structured data. */
-export function indexedSiteLanguages(): string[] {
-  return PUBLIC_LOCALES.filter(isLocaleIndexed).map(
-    (locale) => PUBLIC_LOCALE_HTML_LANG[locale],
-  );
+export function indexedSiteLanguages(): PublicLocale[] {
+  return PUBLIC_LOCALES.filter(isLocaleIndexed);
 }

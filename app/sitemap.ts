@@ -5,6 +5,9 @@ import { loadPublicCmsBundle } from "@/lib/public-cms-bundle";
 import { isPageLive } from "@/lib/page-visibility-shared";
 import { pageLanguageVersions, PUBLIC_LOCALE_HREFLANG } from "@/lib/i18n/locale";
 import { ROOM_SHOWCASES } from "@/lib/room-showcase";
+import { isValidBlogSlug } from "@/lib/blog-slug";
+
+export const revalidate = 3600;
 
 const STATIC_PATHS = [
   "/",
@@ -54,23 +57,12 @@ function withLanguageVersions(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const lastModified = new Date();
-
-  /* /suites shows a thin "coming soon" placeholder while its dashboard
-     visibility toggle is off — leave it out of the sitemap until then,
-     same self-correcting check as its own generateMetadata(). */
-  let suitesLive = true;
-  try {
-    const cms = await loadPublicCmsBundle();
-    suitesLive = isPageLive("/suites", cms.pageVisibility);
-  } catch (error) {
-    console.error("[sitemap] page visibility unavailable:", error);
-  }
-  const staticPaths = STATIC_PATHS.filter((path) => path !== "/suites" || suitesLive);
+  // Build time isn't a reliable modification date for editorial pages.
+  const { pageVisibility } = await loadPublicCmsBundle();
+  const staticPaths = STATIC_PATHS.filter((path) => isPageLive(path, pageVisibility));
 
   const entries: MetadataRoute.Sitemap = staticPaths.flatMap((path) => withLanguageVersions({
     url: absolute(path),
-    lastModified,
     changeFrequency: path === "/" || path === "/voyages" ? "weekly" : "monthly",
     priority:
       path === "/"
@@ -84,21 +76,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             : 0.7,
   }, path));
 
-  /* One page per cabin and suite type: indexable, self-canonical and paired
-     with its Italian version, so they belong here too. */
+  // Include all indexed translations of each room.
   for (const room of ROOM_SHOWCASES) {
     const path = `/rooms/${room.slug}`;
     entries.push(...withLanguageVersions({
       url: absolute(path),
-      lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     }, path));
   }
 
-  try {
+  if (isPageLive("/blogs", pageVisibility)) {
     const posts = await getPublishedBlogPosts();
     for (const post of posts) {
+      if (!isValidBlogSlug(post.slug)) continue;
       entries.push(...withLanguageVersions({
         url: `${SEO_SITE_ORIGIN}/blogs/${post.slug}`,
         lastModified: post.publishedAt,
@@ -106,8 +97,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.55,
       }, `/blogs/${post.slug}`));
     }
-  } catch (error) {
-    console.error("[sitemap] blog posts unavailable:", error);
   }
 
   return entries;

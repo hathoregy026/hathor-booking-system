@@ -142,7 +142,7 @@ export const LOCALE_ROOM_PAGE_WORDS: Record<TranslatedLocale, RoomPageWords> = {
       "luxury-king-room": "Kabine mit Nilblick",
       "luxury-twin-room": "Kabine mit Nilblick",
       "luxury-suite": "Suite mit Nilblick",
-      "royal-suite": "Suite auf dem Hauptdeck",
+      "royal-suite": "auf dem Hauptdeck",
     },
     fallbackKind: "an Bord",
     imageAlt: (room) => `${room} an Bord der Hathor Dahabiya`,

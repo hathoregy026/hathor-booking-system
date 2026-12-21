@@ -135,14 +135,14 @@ export async function LocaleBlogPostPage({
             {
               "@type": "BlogPosting",
               "@id": `${pageUrl}#article`,
+              url: pageUrl,
               headline: post.title,
               description,
               datePublished: post.publishedAt.toISOString(),
-              dateModified: post.publishedAt.toISOString(),
               inLanguage: PUBLIC_LOCALE_HTML_LANG[locale],
               mainEntityOfPage: pageUrl,
               image: seoAbsoluteUrl("/media/hathor/r2/blog-hero.webp"),
-              author: { "@type": "Organization", name: "Hathor Dahabiya" },
+              author: { "@id": `${origin}#organization` },
               publisher: { "@id": `${origin}#organization` },
             },
             breadcrumbList(path, [
