@@ -8,7 +8,7 @@ import {
   useIsFavorite,
   useSelectionStore,
 } from "@/components/selection/SelectionProvider";
-import { cabinSlugForListing } from "@/lib/selection-catalog";
+import { cabinDetailHref, cabinSlugForListing } from "@/lib/selection-catalog";
 import { BookNowTrigger } from "@/components/public/BookNowTrigger";
 import { CruisesIntroHero } from "@/components/pages/CruisesIntroHero";
 import { ManagedImage } from "@/components/ui/ManagedImage";
@@ -81,16 +81,6 @@ const EXPLORE_HREFS = [
   "/gastronomy",
 ] as const;
 
-function roomDetailHref(roomType: string): string {
-  if (roomType.includes("Royal")) {
-    return "/royal-suites";
-  }
-  if (roomType.includes("Suite")) {
-    return "/rooms#suites";
-  }
-  return "/luxury-cabins-Nile-Cruise";
-}
-
 function flattenCruises(cruises: HathorCruiseSeed[]): ListingItem[] {
   return cruises.flatMap((cruise) =>
     cruise.rooms.map((room) => ({
@@ -109,7 +99,7 @@ function flattenCruises(cruises: HathorCruiseSeed[]): ListingItem[] {
       amenities: room.amenities,
       /* One photo per cruise room card, so no two rows repeat a picture. */
       imageName: homeCarouselImageName(room.roomNumber),
-      detailHref: roomDetailHref(room.roomType),
+      detailHref: cabinDetailHref(room.name),
     })),
   );
 }

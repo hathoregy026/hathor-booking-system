@@ -13,6 +13,7 @@ import { BookNowTrigger } from "@/components/public/BookNowTrigger";
 import { useCurrency } from "@/components/public/CurrencyProvider";
 import { RoomPriceUnit } from "@/components/ui/RoomPriceUnit";
 import type { HathorCruiseSeed } from "@/lib/hathor-catalog";
+import { cabinDetailHref } from "@/lib/selection-catalog";
 import { resolveAmenityCaption } from "@/components/pages/rooms/RoomAmenityIcon";
 import { ManagedImage } from "@/components/ui/ManagedImage";
 import { refreshCruisesHeroStripes } from "@/hooks/useCruisesHeroStripes";
@@ -66,16 +67,6 @@ function roomImageName(roomType: string): string {
   return "room-luxury";
 }
 
-function roomDetailHref(roomType: string): string {
-  if (roomType.includes("Royal")) {
-    return "/royal-suites";
-  }
-  if (roomType.includes("Suite")) {
-    return "/rooms#suites";
-  }
-  return "/luxury-cabins-Nile-Cruise";
-}
-
 function flattenCruises(cruises: HathorCruiseSeed[]): CruiseListingItem[] {
   return cruises.flatMap((cruise) =>
     cruise.rooms.map((room) => ({
@@ -91,7 +82,7 @@ function flattenCruises(cruises: HathorCruiseSeed[]): CruiseListingItem[] {
       capacity: room.capacity,
       amenities: room.amenities.slice(0, 3),
       imageName: roomImageName(room.roomType),
-      detailHref: roomDetailHref(room.roomType),
+      detailHref: cabinDetailHref(room.name),
     })),
   );
 }

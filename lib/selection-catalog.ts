@@ -138,6 +138,12 @@ export function residenceSlugForCabinName(cabinName: string): string | null {
   return isKnownResidenceSlug(slug) ? slug : null;
 }
 
+/** Public cabin cards link to the room itself. Localize this path in the view. */
+export function cabinDetailHref(cabinName: string): string {
+  const slug = residenceSlugForCabinName(cabinName);
+  return slug ? `/rooms/${slug}` : "/rooms";
+}
+
 /** Composite slug for a /cruises-list card, or null if it cannot be resolved. */
 export function cabinSlugForListing(
   voyageSlug: string,

@@ -22,7 +22,7 @@ import { HATHOR_CRUISES } from "@/lib/hathor-catalog";
 import { HOME_CAROUSEL_IMAGE_BY_ROOM } from "@/lib/home-carousel-images";
 import { AddToVoyageButton } from "@/components/selection/AddToVoyageButton";
 import { FavoriteButton } from "@/components/selection/FavoriteButton";
-import { cabinSlugForListing, residenceSlugForCabinName } from "@/lib/selection-catalog";
+import { cabinDetailHref, cabinSlugForListing } from "@/lib/selection-catalog";
 import type { HeroLogoTune } from "@/lib/hero-logo-tune-shared";
 import { NILE_TOTAL_KM } from "@/lib/nile-route";
 import { SITE_IMAGE_QUALITY } from "@/lib/site-image-quality";
@@ -256,7 +256,6 @@ const SAILINGS = HATHOR_CRUISES.flatMap((cruise) =>
         !room.roomNumber.startsWith("TWIN"),
     )
     .map((room) => {
-      const residenceSlug = residenceSlugForCabinName(room.name);
       return {
         key: `${cruise.slug}-${room.roomNumber}`,
         slot: HOME_CAROUSEL_IMAGE_BY_ROOM[
@@ -283,7 +282,7 @@ const SAILINGS = HATHOR_CRUISES.flatMap((cruise) =>
            than rendering ones that cannot work */
         cabinSlug: cabinSlugForListing(cruise.slug, room.name),
         cabinName: room.name,
-        detailHref: residenceSlug ? `/rooms/${residenceSlug}` : "/cruises-list",
+        detailHref: cabinDetailHref(room.name),
         href: "/cruises-list",
       };
     }),

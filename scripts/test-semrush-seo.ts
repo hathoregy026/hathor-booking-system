@@ -24,6 +24,27 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { localizedGuide } from "@/lib/i18n/route-copy";
 import { SEO_SITE_ORIGIN } from "@/lib/seo/site";
 import { BLOG_POSTS } from "@/scripts/data/blog-posts";
+import { HATHOR_CRUISES } from "@/lib/hathor-catalog";
+import { cabinDetailHref } from "@/lib/selection-catalog";
+
+test("each sailing card links to the cabin's translated room page", () => {
+  const expected = new Map([
+    ["Luxury King Bed", "/rooms/luxury-king-room"],
+    ["Luxury Twin Bed", "/rooms/luxury-twin-room"],
+    ["Luxury Suite", "/rooms/luxury-suite"],
+    ["Luxury Royal Suite", "/rooms/royal-suite"],
+  ]);
+  for (const { rooms } of HATHOR_CRUISES) {
+    for (const { name } of rooms) {
+      const path = cabinDetailHref(name);
+      assert.equal(path, expected.get(name));
+      for (const locale of PUBLIC_LOCALES) {
+        assert.equal(localizedHref(path, locale), hreflangAlternates(path)?.[locale]);
+      }
+    }
+  }
+  assert.equal(cabinDetailHref("Unknown"), "/rooms");
+});
 
 test("public URLs are self-canonical with reciprocal language links and an English default", () => {
   assert.deepEqual(indexedSiteLanguages(), ["en", "it", "de", "ru"]);
