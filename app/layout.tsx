@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteAnalytics } from "@/components/public/SiteAnalytics";
 import { isCustomDomainLive } from "@/lib/public-url";
@@ -179,10 +180,16 @@ export default function RootLayout({
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 (function(){
-  /* The booking-status link carries the guest's access token; never send it to GA. */
-  function clean(href){try{var u=new URL(href);u.searchParams.delete('token');u.hash='';return u.toString();}catch(e){return '';}}
+  /* Do not forward reservation tokens, booking references or arbitrary query strings. */
+  function clean(href){try{
+    var u=new URL(href),q=new URLSearchParams();
+    ['gclid','gbraid','wbraid','gad_campaignid','gad_source','utm_id','utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){
+      var v=u.searchParams.get(k); if(v&&/^[a-zA-Z0-9_.~ +|()-]{1,200}$/.test(v))q.set(k,v);
+    });
+    u.search=q.toString();u.hash='';return u.toString();
+  }catch(e){return '';}}
   var cfg={page_location:clean(location.href)};
-  if(document.referrer){cfg.page_referrer=clean(document.referrer);}
+  if(document.referrer){try{cfg.page_referrer=new URL(document.referrer).origin;}catch(e){cfg.page_referrer='';}}
   gtag('config', '${GA_MEASUREMENT_ID}', cfg);
 })();`,
           }}
@@ -228,7 +235,7 @@ gtag('js', new Date());
         <SelectionProvider>
           <SiteBookingChrome>
             <SiteStructuredData />
-            <LeadTracking />
+            <Suspense fallback={null}><LeadTracking /></Suspense>
             {children}
           </SiteBookingChrome>
         </SelectionProvider>

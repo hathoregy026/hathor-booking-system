@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { bookingQuery } from "@/lib/booking-database";
+import { discoveryLabel } from "@/lib/discovery-source";
 
 export const reportSql = `WITH leads AS (
  SELECT id AS ref, kind, attribution, "createdAt" AS created FROM "ContactTap"
@@ -23,25 +24,31 @@ export const reportSql = `WITH leads AS (
  UNION ALL
  SELECT ref,kind,attribution,NULL,NULL,'LEAD',0,0,created,0,0 FROM leads
 ), tagged AS (
- SELECT *, coalesce(attribution->'campaign',attribution->'last') AS t FROM records
+ SELECT *, coalesce(attribution->'campaign',
+   CASE WHEN attribution->'last' ?| array['gclid','gbraid','wbraid','msclkid','fbclid','utm_campaign','utm_medium','utm_source','gad_campaignid'] THEN attribution->'last'
+        WHEN attribution->'first' ?| array['gclid','gbraid','wbraid','msclkid','fbclid','utm_campaign','utm_medium','utm_source','gad_campaignid'] THEN attribution->'first'
+        ELSE attribution->'last' END) AS t FROM records
  WHERE created >= (now() AT TIME ZONE 'UTC') - interval '60 days'
 ) SELECT kind, currency, country,
  CASE WHEN t ?| array['gclid','gbraid','wbraid'] THEN 'Google Ads'
+ WHEN t ?| array['gad_campaignid','gad_source'] THEN 'Google advertising tag'
  WHEN t ? 'fbclid' THEN 'Meta click' WHEN t ? 'msclkid' THEN 'Microsoft click'
  ELSE coalesce(nullif(concat_ws(' / ', t->>'utm_source',t->>'utm_medium'),''),t->>'referrer','Unknown') END AS source,
- t->>'utm_campaign' AS campaign, t->>'utm_term' AS keyword, t->>'device' AS device,
+ coalesce(t->>'utm_campaign',t->>'utm_id',t->>'gad_campaignid') AS campaign, t->>'utm_term' AS keyword, t->>'device' AS device,
  coalesce(attribution->'first'->>'utm_source',attribution->'first'->>'referrer') AS first,
  coalesce(attribution->'last'->>'utm_source',attribution->'last'->>'referrer') AS last,
+ attribution->>'discovery' AS discovery, t->>'utm_content' AS creative, t->>'landing' AS landing,
  count(*)::int AS records, count(*) FILTER(WHERE status='CANCELLED')::int AS cancelled,
  count(*) FILTER(WHERE status IN ('CONFIRMED','MANUAL') AND net>0)::int AS paid,
  sum(CASE WHEN status IN ('CONFIRMED','MANUAL') THEN price ELSE 0 END)::float8 AS booked,
  sum(net)::float8 AS collected, sum(adults)::int AS adults, sum(children)::int AS children
- FROM tagged GROUP BY 1,2,3,4,5,6,7,8,9 ORDER BY paid DESC, records DESC, source`;
+ FROM tagged GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12 ORDER BY paid DESC, records DESC, source`;
 
 export type Breakdown = {
  kind: string; currency: string | null; country: string | null; source: string;
  campaign: string | null; keyword: string | null; device: string | null;
  first: string | null; last: string | null;
+ discovery: string | null; creative: string | null; landing: string | null;
  records: number; cancelled: number; paid: number; booked: number; collected: number;
  adults: number; children: number;
 };
@@ -50,7 +57,7 @@ export async function attributionReport() {
  const rows = await bookingQuery<Breakdown>(reportSql);
  const [health] = await bookingQuery<{ failed: number }>(
    "SELECT count(*)::int AS failed FROM hathor_reporting.delivery WHERE sent IS NULL AND retry < now()");
- return { rows, failed: health.failed };
+ return { rows: rows.map(r => ({ ...r, discovery: discoveryLabel(r.discovery) })), failed: health.failed };
 }
 
 export const offlineSql = `SELECT b.id, b."customerEmail" AS email, b."customerPhone" AS phone, t.click, p."receivedAt" AS paid, p."amountCents" AS cents, p.currency

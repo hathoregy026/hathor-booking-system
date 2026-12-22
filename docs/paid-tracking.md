@@ -1,6 +1,14 @@
 # Paid booking reporting
 
-This branch is based on 279426c1. It changes measurement only. Google-only release.
+## Access and source checks
+
+The server requires an active administrator session whose normalized email matches the single production-only HATHOR_OUTCOMES_EMAIL setting. Leaving it unset disables the report, individual source details and the offline CSV. The general Analytics page retains its normal permission. Never use a public environment variable for this setting.
+
+The Google report for the production domain reads property 553091959. Each website reservation keeps its first observed visit, last recorded referral or tag and latest tagged campaign for up to 90 days of browser history. The booking snapshot remains available after browser history expires. The public form offers a separate optional discovery question in English, German, Italian and Russian. A guest answer never supplies a click ID, selects a campaign or grants consent. Unattributed visits can include saved links, missing referrers and cross-device research.
+
+Requests are queued on the validated confirmation response. Only a matching pending request can be retried on the success page. No browser code can prove that Google ingested an event. Review observed source, the guest answer and paid measurement status separately on a booking. Avoid inferring ad credit from device, country or timing. Analytics identifiers are used for paid reporting only on opt-in.
+
+Run node scripts/test-booking-sources.mjs with the same test dependencies as the payment tests below. It runs in an isolated database with test session identities and simulated email delivery. No customer data or real ad events are needed.
 
 ## Release sequence
 

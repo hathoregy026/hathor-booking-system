@@ -1,5 +1,6 @@
 import { BookingOutcomes } from "@/components/admin/BookingOutcomes";
 import { requireAdminPage } from "@/lib/admin-server-auth";
+import { canViewBookingOutcomes } from "@/lib/booking-outcomes-access";
 import { AdminErrorBoundary } from "@/components/admin/AdminErrorBoundary";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 
@@ -7,7 +8,7 @@ export default async function AdminAnalyticsPage() {
   const admin = await requireAdminPage("analytics.view");
   return (
     <AdminErrorBoundary>
-      {admin.isOwner && <BookingOutcomes />}
+      {canViewBookingOutcomes(admin) && <BookingOutcomes />}
       <AnalyticsDashboard />
     </AdminErrorBoundary>
   );

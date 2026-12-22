@@ -23,11 +23,14 @@ async function sessionCookie(): Promise<string | undefined> {
 }
 
 /** Required explicit permission: omitting it is a compile error and denies at runtime. */
-export async function adminApiGuard(requirement: AdminRequirement): Promise<Response | null> {
+export async function adminApiGuard(
+  requirement: AdminRequirement,
+  restrict?: (admin: AdminIdentity) => boolean,
+): Promise<Response | null> {
   const token = await sessionCookie();
   const identity = await getAdminIdentity(token);
   if (!identity) return Response.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
-  if (!requirement || !hasAdminPermission(identity, requirement)) {
+  if (!requirement || !hasAdminPermission(identity, requirement) || (restrict && !restrict(identity))) {
     return Response.json({ error: "Access denied" }, { status: 403, headers: NO_STORE });
   }
   return null;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { captureAttribution, readAttribution } from "@/lib/ad-attribution";
 import { trackGaEvent } from "@/lib/ga-browser";
 import { trackMetaEvent } from "@/lib/meta-pixel";
@@ -47,9 +47,13 @@ function saveContactTap(eventName: string, page: string, ref?: string): void {
 
 export function LeadTracking() {
   const pathname = usePathname();
+  const search = useSearchParams();
 
   useEffect(() => {
     captureAttribution();
+  }, [pathname, search]);
+
+  useEffect(() => {
     /* One Meta page view per route; skipped on staff pages and token links. */
     trackMetaEvent("PageView");
     trackOpenAiEvent("page_viewed", { type: "contents" });

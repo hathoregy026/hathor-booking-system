@@ -15,16 +15,17 @@ const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
 export function trackGaEvent(
   name: string,
   params?: Record<string, string | number | boolean>,
-): void {
-  if (!EVENT_NAME.test(name)) return;
+): boolean {
+  if (!EVENT_NAME.test(name)) return false;
   forwardEventToMeta(name);
   forwardEventToOpenAi(name);
   try {
     const gtag = getGtag();
-    if (!gtag) return;
+    if (!gtag) return false;
     if (params) gtag("event", name, params);
     else gtag("event", name);
+    return true;
   } catch {
-    /* tracking must never break checkout */
+    return false;
   }
 }

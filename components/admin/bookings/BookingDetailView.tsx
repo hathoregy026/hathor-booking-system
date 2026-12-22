@@ -93,6 +93,7 @@ function Progress({ booking }: { booking: AdminBookingDto }) {
 
 export function BookingDetailView({
   booking,
+  source,
   passengers,
   payments,
   plan,
@@ -100,6 +101,7 @@ export function BookingDetailView({
   marketingOptIn,
 }: {
   booking: AdminBookingDto;
+  source?: { observed: string; reported: string | null; first: string; last: string; measurement: string } | null;
   passengers: Passenger[];
   payments: Payment[];
   plan: PaymentPlanStage[];
@@ -265,6 +267,13 @@ export function BookingDetailView({
             </Row>
             <Row label="Country">{booking.country ?? "—"}</Row>
             <Row label="Marketing emails">{marketingOptIn ? "Yes" : "No"}</Row>
+            {source && <>
+              <Row label="Campaign">{source.observed}</Row>
+              <Row label="First visit">{source.first}</Row>
+              <Row label="Last referral">{source.last}</Row>
+              {source.reported && <Row label="Guest reported">{source.reported}</Row>}
+              <Row label="Paid measurement">{source.measurement}</Row>
+            </>}
           </Panel>
 
           <Panel title="Payment" icon={CreditCard} aside={<span className="text-xs text-muted">{paymentMethodLabel(booking.paymentMethod)}</span>}>

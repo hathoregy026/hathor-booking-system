@@ -1,4 +1,5 @@
 import { JWT } from "google-auth-library";
+import { isCustomDomainLive } from "@/lib/public-url";
 import { z } from "zod";
 import { format, parse } from "date-fns";
 import { BookingStatus } from "@/app/generated/prisma/enums";
@@ -135,6 +136,8 @@ function parseBounceRate(value: string | undefined): number {
 }
 
 function readPropertyId(): string {
+  // Match the live G-XH35BQ76FN stream. Preview and development use their configured property.
+  if (isCustomDomainLive() && process.env.VERCEL_ENV === "production") return "553091959";
   const raw = process.env.GA_PROPERTY_ID?.trim() ?? "";
   const id = raw.replace(/^properties\//, "");
   if (!PROPERTY_ID_PATTERN.test(id)) {

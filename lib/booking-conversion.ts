@@ -3,11 +3,9 @@ import { trackMetaEvent } from "@/lib/meta-pixel";
 import { trackOpenAiLead } from "@/lib/openai-pixel";
 
 /*
- * A booking request counts as a conversion exactly once: the journey marks the
- * request it just sent, and the success page reports it only when that mark
- * matches. Guests reopening the success page from their email, the booking
- * lookup, or a reload never count again. The booking id is a random reference,
- * not personal data.
+ * The journey emits only after a validated request. The success page is a
+ * fallback if the Google tag was unavailable before navigation. Never turn
+ * an email revisit, lookup, pending hold or reload into a new request.
  */
 
 const PENDING_KEY = "hathor_pending_booking_conversion";
@@ -15,12 +13,15 @@ const SENT_KEY = "hathor_sent_booking_conversions";
 const PENDING_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
 type Pending = { bookingId: string; valueCents: number | null; currency: string; ts: number };
+let inMemory: Pending | undefined;
+const queued = new Set<string>();
 
 /** Called by the journey right before it opens the success page for a new request. */
 export function rememberBookingConversion(bookingId: string, valueCents: number | null, currency = "USD"): void {
+  if (!bookingId || queued.has(bookingId) || alreadySent(bookingId)) return;
+  inMemory = { bookingId, valueCents, currency, ts: Date.now() };
   try {
-    const pending: Pending = { bookingId, valueCents, currency, ts: Date.now() };
-    window.sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+    window.sessionStorage.setItem(PENDING_KEY, JSON.stringify(inMemory));
   } catch {
     /* storage blocked: the request still goes through */
   }
@@ -34,6 +35,7 @@ export function rememberBookingConversion(bookingId: string, valueCents: number 
   trackMetaEvent("Purchase", params, bookingId);
   /* ChatGPT ads count the request as a reservation enquiry, once per booking id. */
   trackOpenAiLead(bookingId, valueCents, currency || "USD");
+  reportBookingConversion(bookingId);
 }
 
 function alreadySent(bookingId: string): boolean {
@@ -55,17 +57,22 @@ function markSent(bookingId: string): void {
   }
 }
 
-/** Success page: report the request once, if this browser just sent it. */
+/** Only consume the marker once the Google tag accepted the request. */
 export function reportBookingConversion(bookingId: string): void {
   try {
-    const raw = window.sessionStorage.getItem(PENDING_KEY);
-    if (!raw) return;
-    const pending = JSON.parse(raw) as Pending;
+    if (queued.has(bookingId) || alreadySent(bookingId)) return;
+    const pending = inMemory ?? JSON.parse(window.sessionStorage.getItem(PENDING_KEY) ?? "null") as Pending | null;
     if (!pending || pending.bookingId !== bookingId) return;
-    window.sessionStorage.removeItem(PENDING_KEY);
-    if (Date.now() - pending.ts > PENDING_MAX_AGE_MS || alreadySent(bookingId)) return;
+    if (!Number.isFinite(pending.ts) || pending.ts > Date.now() || Date.now() - pending.ts > PENDING_MAX_AGE_MS) return;
+    if (!trackGaEvent("booking_request", {
+      transaction_id: bookingId,
+      page_location: window.location.origin + window.location.pathname,
+      page_referrer: document.referrer ? new URL(document.referrer).origin : "",
+    })) return;
+    queued.add(bookingId);
     markSent(bookingId);
-    trackGaEvent("booking_request", { transaction_id: bookingId });
+    inMemory = undefined;
+    window.sessionStorage.removeItem(PENDING_KEY);
   } catch {
     /* tracking must never break the success page */
   }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cardSurchargeCents } from "@/lib/card-surcharge";
 import { findCountry } from "@/lib/countries";
+import { discoveryCopy, discoverySources } from "@/lib/discovery-source";
 import { localizedHref } from "@/lib/i18n/locale";
 import { CountryPicker } from "./CountryPicker";
 import { guestLabel, type CabinView } from "./allocation";
@@ -22,6 +23,7 @@ const measurementCopy: Record<string, string> = {
 
 /** Step 3 — lead guest, passengers by cabin, payment preference, then send the request. */
 export function DetailsPaymentScreen({
+  discovery, onDiscovery,
   measurement, onMeasurement,
   cabins,
   schedule,
@@ -37,6 +39,8 @@ export function DetailsPaymentScreen({
   verification,
 }: {
   measurement: boolean;
+  discovery: string;
+  onDiscovery: (value: string) => void;
   onMeasurement: (value: boolean) => void;
   cabins: CabinView[];
   schedule: PaymentStage[];
@@ -53,6 +57,7 @@ export function DetailsPaymentScreen({
 }) {
   const t = useBookingCopy();
   const d = t.details;
+  const [question, optional, ...answers] = discoveryCopy[t.locale] ?? discoveryCopy.en;
   const country = findCountry(form.countryCode);
   const countryName = country ? t.countryName(country.code, country.name) : null;
 
@@ -133,6 +138,13 @@ export function DetailsPaymentScreen({
         </div>
 
         <div className="hj-extras">
+          <label className="hj-field" style={{ marginTop: "1rem" }}>
+            <span>{question} ({optional})</span>
+            <select value={discovery} onChange={event => onDiscovery(event.target.value)}>
+              <option value="">{optional}</option>
+              {discoverySources.map((source, i) => <option key={source} value={source}>{answers[i]}</option>)}
+            </select>
+          </label>
           <label className="hj-field" style={{ marginTop: "1rem" }}>
             <span>{d.requests}</span>
             <textarea

@@ -1,84 +1,87 @@
 import { z } from "zod";
 import { bookingQuery } from "@/lib/booking-database";
+import { discoveryLabel, type Discovery } from "@/lib/discovery-source";
+import { asTouch, landingTouch, normalizeTouches, tagged, type AttributionTouch, type StoredAttribution } from "@/lib/attribution-touch";
 
-/*
- * Which ad or link brought a booking request (Google Ads click id, UTM tags,
- * landing page). Sent by the guest's own browser, so it is validated tightly,
- * stored only as data, and never shown as HTML. Saving it is best-effort: a
- * failure here must never affect the booking itself.
- */
+/** Each field is independently allow-listed. Never accept consent or a GA id from this object. */
+export const bookingAttributionSchema = z.unknown().transform(value => normalizeTouches(value));
+export type BookingAttribution = StoredAttribution;
 
-const value = z.string().trim().max(200).regex(/^[\p{L}\p{N} _.\-+:|/()&%,!']*$/u);
-
-const touchSchema = z.object({
-  gclid: value.optional(),
-  gbraid: value.optional(),
-  wbraid: value.optional(),
-  fbclid: value.optional(),
-  msclkid: value.optional(),
-  utm_source: value.optional(),
-  utm_medium: value.optional(),
-  utm_campaign: value.optional(),
-  utm_term: value.optional(),
-  utm_content: value.optional(),
-  landing: value.optional(),
-  referrer: value.optional(),
-  device: z.enum(["mobile", "desktop", "tablet"]).optional(),
-  language: value.optional(),
-  ts: z.number().int().positive().max(4102444800000),
-}).strict();
-
-export const bookingAttributionSchema = z.object({ first: touchSchema, last: touchSchema, campaign: touchSchema.optional() }).strict();
-export type BookingAttribution = z.infer<typeof bookingAttributionSchema>;
-
-/*
- * The "attribution" column is added by the owner with one statement:
- *   ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS attribution jsonb;
- * Until it exists, nothing is written (checked once every 10 minutes).
- */
-let columnCheck: { ok: boolean; at: number } | null = null;
-
-async function attributionColumnExists(): Promise<boolean> {
-  if (columnCheck && Date.now() - columnCheck.at < 10 * 60_000) return columnCheck.ok;
+/** Only trust the shape of the checkout URL. No arbitrary referrer data is stored. */
+export function withCheckoutSource(data: BookingAttribution | undefined, ref: string | null, origin: string) {
+  if (!ref) return data;
   try {
-    const rows = await bookingQuery<{ ok: boolean }>(
-      "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Booking' AND column_name = 'attribution') AS ok",
-    );
-    columnCheck = { ok: rows[0]?.ok === true, at: Date.now() };
-  } catch {
-    columnCheck = { ok: false, at: Date.now() };
-  }
-  return columnCheck.ok;
+    const url = new URL(ref);
+    if (url.origin !== origin || !/^\/(?:(?:de|it|ru)\/)?booking\/?$/.test(url.pathname)) return data;
+    const touch = landingTouch(url, Date.now());
+    if (!touch || (data && (!tagged(touch) || data.campaign))) return data;
+    return { first: data?.first ?? touch, last: touch, ...(tagged(touch) ? { campaign: touch } : {}) };
+  } catch { return data; }
 }
 
-/** Stores the source once; a replayed request never overwrites it. */
-export async function recordBookingAttribution(bookingId: string, attribution: BookingAttribution | undefined, measurement = false, cookie?: string): Promise<void> {
-  if (!attribution && !measurement) return;
-  const client = cookie?.match(/^GA\d+\.\d+\.(\d{1,20}\.\d{1,20})$/)?.[1];
+/** Never overwrite a record on retry. Only the original, authorised submission calls this. */
+export async function recordBookingAttribution(bookingId: string, attribution: BookingAttribution | undefined,
+  measurement = false, cookie?: string, discovery?: Discovery): Promise<"saved" | "retry" | "failed"> {
+  const client = measurement ? cookie?.match(/^GA\d+\.\d+\.(\d{1,20}\.\d{1,20})$/)?.[1] : undefined;
   const consent = measurement ? { measurement: "paid-match-v1", gaClient: client } : {};
+  const record = { ...attribution, discovery, ...consent, recordedAt: new Date().toISOString() };
   try {
-    if (!(await attributionColumnExists())) return;
     await bookingQuery(
-      'UPDATE "Booking" SET attribution = $2::jsonb WHERE id = $1 AND attribution IS NULL',
-      [bookingId, JSON.stringify({ ...attribution, ...consent, recordedAt: new Date().toISOString() })],
+      `UPDATE "Booking" SET attribution = $2::jsonb
+       WHERE id = $1 AND attribution IS NULL AND "deletedAt" IS NULL AND "requestedAt" IS NOT NULL`,
+      [bookingId, JSON.stringify(record)],
     );
-  } catch {
+    return "saved";
+  } catch (error) {
     console.error("[booking] attribution not stored");
+    const code = error instanceof Error && "code" in error ? String(error.code) : "";
+    // Only retry a dropped connection or transaction conflict, never pool exhaustion.
+    return ["ECONNRESET", "EPIPE", "08006", "40001", "40P01"].includes(code) ? "retry" : "failed";
   }
 }
 
-/** One readable line for the team: how the guest reached the site. */
-export function describeAttributionSource(attribution: BookingAttribution | undefined): string {
-  const touch = attribution?.last;
-  if (!touch) return "no ad click or outside link recorded";
+function describe(touch?: AttributionTouch) {
+  if (!touch) return "No visit recorded";
   const parts: string[] = [];
-  if (touch.fbclid) parts.push("Facebook or Instagram click");
-  else if (touch.gclid || touch.gbraid || touch.wbraid) parts.push("Google Ads click");
+  if (touch.gclid || touch.gbraid || touch.wbraid) parts.push("Google Ads click");
+  else if (touch.gad_campaignid || touch.gad_source) parts.push("Google advertising tag");
+  else if (touch.fbclid) parts.push("Facebook or Instagram click");
   else if (touch.msclkid) parts.push("Microsoft Ads click");
-  const utm = [touch.utm_source, touch.utm_medium, touch.utm_campaign].filter(Boolean).join(" / ");
+  const utm = [touch.utm_source, touch.utm_medium, touch.utm_campaign ?? touch.utm_id ?? touch.gad_campaignid].filter(Boolean).join(" / ");
   if (utm) parts.push(utm);
-  if (touch.utm_content) parts.push(`ad: ${touch.utm_content}`);
-  if (parts.length === 0 && touch.referrer) parts.push(`link from ${touch.referrer}`);
-  if (touch.landing) parts.push(`landed on ${touch.landing}`);
-  return parts.length > 0 ? parts.join(" · ") : "no ad click or outside link recorded";
+  if (touch.utm_term) parts.push("Keyword " + touch.utm_term);
+  if (touch.utm_content) parts.push("Ad " + touch.utm_content);
+  if (!parts.length) parts.push(touch.referrer ? "Link from " + touch.referrer : "Direct or unknown");
+  if (touch.landing) parts.push(touch.landing);
+  return parts.join(" · ");
+}
+
+export function describeAttributionSource(data: BookingAttribution | undefined): string {
+  return describe(data?.campaign ?? data?.last);
+}
+
+/** Historical rows use their own recording date. Raw identifiers never enter client props. */
+export function summarizeBookingSource(raw: unknown) {
+  const data = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const at = typeof data.recordedAt === "string" ? Date.parse(data.recordedAt) : NaN;
+  const clock = Number.isFinite(at) ? at : Date.now();
+  const first = asTouch(data.first, clock);
+  const last = asTouch(data.last, clock);
+  const campaign = [asTouch(data.campaign, clock), last, first].find(t => tagged(t));
+  const measurement = data.measurement !== "paid-match-v1" ? "No opt-in recorded"
+    : data.gaClient ? "Opted in · Analytics ID captured" : "Opted in · Analytics ID unavailable";
+  return { observed: campaign ? describe(campaign) : "No campaign tag", reported: discoveryLabel(data.discovery),
+    first: describe(first), last: describe(last), measurement };
+}
+
+export async function bookingSourceSummary(id: string) {
+  try {
+    const [row] = await bookingQuery<{ attribution: unknown }>(
+      'SELECT attribution FROM "Booking" WHERE id = $1 AND "deletedAt" IS NULL', [id],
+    );
+    return row ? summarizeBookingSource(row.attribution) : null;
+  } catch {
+    console.warn("[booking] source lookup unavailable");
+    return null;
+  }
 }

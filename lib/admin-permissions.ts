@@ -48,6 +48,7 @@ export function adminApiRequirement(pathname: string, method: string): AdminRequ
   const section = pathname.slice("/api/admin/".length).split("/")[0];
   if (["security", "access"].includes(section)) return "signed-in";
   if (section === "people" || section === "bulk-emails") return "administrator";
+  if (pathname === "/api/admin/analytics/offline") return "administrator";
   const area = API_AREAS[section];
   if (!area) return null; // New/unmapped routes fail closed.
   if (section === "notifications") return "bookings.view";

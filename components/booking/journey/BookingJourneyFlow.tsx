@@ -128,6 +128,7 @@ export function BookingJourneyFlow({ start }: { start: JourneyStart | null }) {
   const [requestVerification, setRequestVerification] = useState("");
   const [verificationVersion, setVerificationVersion] = useState(0);
   const [measurement, setMeasurement] = useState(false);
+  const [discovery, setDiscovery] = useState("");
   const confirmationInFlight = useRef(false);
   /** Phone and tablet: the date or party sheet open on the journey step. */
   const [sheet, setSheet] = useState<"dates" | "guests" | null>(null);
@@ -559,6 +560,7 @@ export function BookingJourneyFlow({ start }: { start: JourneyStart | null }) {
             paymentMethod: form.paymentMethod,
             specialRequests,
             measurement,
+            discovery: discovery || undefined,
             marketingOptIn: form.marketingOptIn,
             termsAccepted: true,
             passengers: passengersPayload(arrangement, guests, names),
@@ -890,6 +892,8 @@ export function BookingJourneyFlow({ start }: { start: JourneyStart | null }) {
               <PanelHead step={3} title={dt.panelTitle} lede={dt.panelLede} />
               {alert ? <p className="hj-alert" role="alert">{alert}</p> : null}
               <DetailsPaymentScreen
+                discovery={discovery}
+                onDiscovery={setDiscovery}
                 measurement={measurement}
                 onMeasurement={setMeasurement}
                 cabins={cabins}
