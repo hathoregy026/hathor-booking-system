@@ -34,6 +34,16 @@ function redirectStaleDeploymentHost(request: NextRequest): NextResponse | null 
     return null;
   }
 
+  // Vercel Cron calls the production deployment host and stops at redirects.
+  // Let the payment handler authenticate this request before reading the queue.
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    request.method === "GET" &&
+    request.nextUrl.pathname === "/api/cron/paid-conversions"
+  ) {
+    return null;
+  }
+
   const target = new URL(
     `${request.nextUrl.pathname}${request.nextUrl.search}`,
     getProductionOrigin(),
