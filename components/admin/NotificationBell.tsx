@@ -11,7 +11,6 @@ import { ADMIN_ACTIVITY_EVENT, NotificationTracker, notificationHref, notificati
 import { useToast } from "./ToastProvider";
 
 const POLL_VISIBLE_MS = 15_000;
-const POLL_HIDDEN_MS = 60_000;
 
 export function NotificationBell() {
   const { showToast } = useToast();
@@ -70,13 +69,15 @@ export function NotificationBell() {
   }, [showToast]);
 
   useEffect(() => {
-    const initial = window.setTimeout(() => void loadNotifications(), 0);
-    let interval: number;
+    const wake = () => { if (document.visibilityState === "visible") void loadNotifications(); };
+    const initial = window.setTimeout(wake, 0);
+    let interval: number | undefined;
     const schedule = () => {
       window.clearInterval(interval);
-      interval = window.setInterval(() => void loadNotifications(), document.visibilityState === "visible" ? POLL_VISIBLE_MS : POLL_HIDDEN_MS);
+      interval = document.visibilityState === "visible"
+        ? window.setInterval(wake, POLL_VISIBLE_MS)
+        : undefined;
     };
-    const wake = () => { if (document.visibilityState === "visible") void loadNotifications(); };
     const visibility = () => { schedule(); wake(); };
     schedule();
     window.addEventListener("focus", wake);

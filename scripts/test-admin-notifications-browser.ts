@@ -14,9 +14,9 @@ async function main() {
   const bundle = await build({
     plugins: [{ name: "synthetic-navigation", setup(plugin) {
       plugin.onResolve({ filter: /^next\/navigation$/ }, () => ({ path: "navigation", namespace: "synthetic" }));
-      plugin.onLoad({ filter: /.*/, namespace: "synthetic" }, () => ({ contents: 'export function useRouter(){return {push:(href)=>window.location.assign(href)}}', loader: "js" }));
+      plugin.onLoad({ filter: /.*/, namespace: "synthetic" }, () => ({ contents: 'export function usePathname(){return location.pathname} export function useRouter(){return {push:(href)=>window.location.assign(href)}}', loader: "js" }));
     } }],
-    stdin: { contents: 'import React, {useCallback,useState} from "react"; import {createRoot} from "react-dom/client"; import {NotificationBell} from "./components/admin/NotificationBell"; import {DashboardInbox} from "./components/admin/DashboardInbox"; import {AdminThemeProvider} from "./components/admin/ThemeProvider"; import {ToastProvider} from "./components/admin/ToastProvider"; import {useAdminActivityRefresh} from "./hooks/useAdminActivityRefresh"; function Probe(){const[count,setCount]=useState(0);const[paused,setPaused]=useState(false);const refresh=useCallback(()=>setCount(value=>value+1),[]);useAdminActivityRefresh("bookings",refresh,paused);return <div><output aria-label="Booking refreshes">{count}</output><button onClick={()=>setPaused(value=>!value)}>{paused?"Resume updates":"Pause updates"}</button></div>} const params=new URLSearchParams(location.search); createRoot(document.getElementById("root")).render(<AdminThemeProvider><ToastProvider><NotificationBell/><Probe/><DashboardInbox requestedEmail={`${params.get("source")||""}/${params.get("message")||""}`}/></ToastProvider></AdminThemeProvider>);', resolveDir: root, loader: "tsx" },
+    stdin: { contents: 'import React, {useCallback,useState} from "react"; import {createRoot} from "react-dom/client"; import {NotificationBell} from "./components/admin/NotificationBell"; import {AdminAccessProvider} from "./components/admin/AdminAccessProvider"; import {DashboardInbox} from "./components/admin/DashboardInbox"; import {AdminThemeProvider} from "./components/admin/ThemeProvider"; import {ToastProvider} from "./components/admin/ToastProvider"; import {useAdminActivityRefresh} from "./hooks/useAdminActivityRefresh"; function Probe(){const[count,setCount]=useState(0);const[paused,setPaused]=useState(false);const refresh=useCallback(()=>setCount(value=>value+1),[]);useAdminActivityRefresh("bookings",refresh,paused);return <div><output aria-label="Booking refreshes">{count}</output><button onClick={()=>setPaused(value=>!value)}>{paused?"Resume updates":"Pause updates"}</button></div>} const params=new URLSearchParams(location.search); createRoot(document.getElementById("root")).render(<AdminThemeProvider><AdminAccessProvider initial={{userId:"test",displayName:"Test",isOwner:true,roleName:null,permissions:[],mailboxViewIds:[],mailboxSendIds:[]}}><ToastProvider><NotificationBell/><Probe/><DashboardInbox requestedEmail={`${params.get("source")||""}/${params.get("message")||""}`}/></ToastProvider></AdminAccessProvider></AdminThemeProvider>);', resolveDir: root, loader: "tsx" },
     bundle: true, write: false, platform: "browser", format: "iife", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" },
   });
   const utilities = (await postcss([tailwindcss({ base: root }) as unknown as AcceptedPlugin]).process('@import "tailwindcss";', { from: path.join(root, "app/globals.css") })).css;
@@ -88,7 +88,7 @@ async function main() {
       await page.getByRole("button", { name: "Email notifications", exact: true }).click();
       await page.getByText("You’re up to date", { exact: true }).waitFor();
       await page.getByRole("button", { name: "Email notifications", exact: true }).click();
-      await page.getByRole("button", { name: "Send new email", exact: true }).click();
+      await page.getByRole("button", { name: "Compose", exact: true }).click();
       await page.getByRole("region", { name: "New email", exact: true }).getByLabel("Message", { exact: true }).fill("Keep my unsent draft while notifications arrive.");
       await page.evaluate(() => {
         const observed = window as unknown as { createdNotificationToasts: number };
@@ -196,10 +196,12 @@ async function main() {
       await page.getByRole("button", { name: "Email notifications", exact: true }).waitFor();
       const hiddenPolls = polls;
       await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });
-      await page.clock.runFor(15000);
-      assert.equal(polls, hiddenPolls, "Hidden tabs should use the slower schedule");
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      await page.clock.runFor(125000);
+      assert.equal(polls, hiddenPolls, "Hidden tabs must not poll, even after reconnecting");
+      const resumed = page.waitForResponse(response => response.url().endsWith("/api/admin/notifications"));
       await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" }); document.dispatchEvent(new Event("visibilitychange")); });
-      await page.waitForResponse(response => response.url().endsWith("/api/admin/notifications"));
+      await resumed;
       assert.ok(polls > hiddenPolls, "Returning to the dashboard must check immediately");
       hold = true;
       const beforeSlow = polls;

@@ -160,6 +160,7 @@ export function EditorialNavOverlay({
               return (
                 <div className="eno-row" key={item.href}>
                   <Link
+                    prefetch={false}
                     href={item.href}
                     className="eno-link"
                     onClick={(event) => handleNavClick(event, item.href)}
@@ -197,6 +198,7 @@ export function EditorialNavOverlay({
                 >
                   {item.links.map((link) => (
                     <Link
+                      prefetch={false}
                       key={`${item.id}-${link.href}-${link.label}`}
                       href={link.href}
                       className="eno-sublink"
@@ -216,11 +218,11 @@ export function EditorialNavOverlay({
         <div className="eno-foot" data-eno-chrome>
           <p className="eno-copy">Hathor Dahabiya © 2026</p>
           <p className="eno-legal">
-            <Link href={localHref(copy.privacyHref)} tabIndex={open ? 0 : -1} onClick={onClose}>
+            <Link prefetch={false} href={localHref(copy.privacyHref)} tabIndex={open ? 0 : -1} onClick={onClose}>
               {copy.privacy}
             </Link>
             <span aria-hidden="true">·</span>
-            <Link href={localHref(copy.termsHref)} tabIndex={open ? 0 : -1} onClick={onClose}>
+            <Link prefetch={false} href={localHref(copy.termsHref)} tabIndex={open ? 0 : -1} onClick={onClose}>
               {copy.terms}
             </Link>
           </p>

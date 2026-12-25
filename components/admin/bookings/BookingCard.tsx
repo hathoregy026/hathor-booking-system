@@ -202,7 +202,7 @@ export function BookingRow({
         <div className="bk-row__guest">
           <span className="bk-avatar" aria-hidden>{initials(booking.guestName)}</span>
           <div className="min-w-0">
-            <Link href={href} className="block truncate font-semibold hover:underline">{booking.guestName}</Link>
+            <Link prefetch={false} href={href} className="block truncate font-semibold hover:underline">{booking.guestName}</Link>
             <p className="truncate text-xs text-muted">{booking.code}{booking.country ? ` · ${booking.country}` : ""}</p>
           </div>
         </div>
@@ -312,7 +312,7 @@ export function BookingRow({
                 {[...primary, ...secondary].filter(kind => kind !== lead && kind !== "plan").map(kind => (
                   <ActionButton key={kind} kind={kind} booking={booking} onAction={onAction} />
                 ))}
-                <Link href={href} className="btn-ghost h-9 px-3 text-[13px]">
+                <Link prefetch={false} href={href} className="btn-ghost h-9 px-3 text-[13px]">
                   <ExternalLink className="h-4 w-4" aria-hidden />
                   Open
                 </Link>

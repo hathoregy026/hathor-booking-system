@@ -340,6 +340,7 @@ export function Footer() {
             <div className="hf__actions">
               <BookNowTrigger className="hf__cta">{copy.bookNow}</BookNowTrigger>
               <Link
+                prefetch={false}
                 className="hf__cta hf__cta--line"
                 href={localizedHref("/charter", locale)}
               >
@@ -380,6 +381,7 @@ export function Footer() {
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link
+                      prefetch={false}
                       className="hf__link cursor-hover"
                       href={localizedHref(link.href, locale)}
                     >
@@ -400,6 +402,7 @@ export function Footer() {
           <nav className="hf__utility" aria-label={copy.utilityLabel}>
             {copy.utility.map((link) => (
               <Link
+                prefetch={false}
                 key={link.href}
                 className="hf__base-link cursor-hover"
                 href={localizedHref(link.href, locale)}

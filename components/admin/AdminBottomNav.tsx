@@ -42,6 +42,7 @@ export function AdminBottomNav({ onOpenMenu }: AdminBottomNavProps) {
           const Icon = item.icon;
           return (
             <Link
+              prefetch={false}
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}

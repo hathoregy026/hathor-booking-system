@@ -96,6 +96,7 @@ function ExplorePanel({
                   <ul className="hathor-explore__links">
                     <li>
                       <Link
+                        prefetch={false}
                         href={item.href}
                         className="hathor-explore__link"
                         onClick={(event) => {
@@ -118,6 +119,7 @@ function ExplorePanel({
                   {item.links.map((link) => (
                     <li key={`${item.id}-${link.href}-${link.label}`}>
                       <Link
+                        prefetch={false}
                         href={link.href}
                         className="hathor-explore__link"
                         onClick={(event) => {
@@ -445,6 +447,7 @@ export function Header() {
       return (
         <li key={item.href} className="hathor-header__nav-item">
           <Link
+            prefetch={false}
             href={item.href}
             className={`hathor-header__nav-link ${isActive ? "hathor-header__nav-link--active" : ""}`}
           >
@@ -468,6 +471,7 @@ export function Header() {
         >
           <div className="hathor-header__dropdown-trigger">
             <Link
+              prefetch={false}
               href={item.href}
               className={`hathor-header__nav-link ${isActive ? "hathor-header__nav-link--active" : ""}`}
               aria-haspopup="menu"
@@ -501,6 +505,7 @@ export function Header() {
                 return (
                   <li key={`${item.id}-${link.href}-${link.label}`}>
                     <Link
+                      prefetch={false}
                       href={link.href}
                       className={`hathor-header__dropdown-link${linkActive ? " hathor-header__dropdown-link--active" : ""}`}
                       role="menuitem"

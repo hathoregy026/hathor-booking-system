@@ -115,6 +115,7 @@ function NavContent({
           const active = isActive(pathname, href);
           return (
             <Link
+              prefetch={false}
               key={href}
               href={href}
               onClick={onNavigate}

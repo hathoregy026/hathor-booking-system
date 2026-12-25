@@ -350,6 +350,7 @@ export function BlogPageContent({ posts }: BlogPageContentProps) {
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <Link
+                          prefetch={false}
                           href={postHref(post.slug)}
                           className="jn-entry__thumb"
                           aria-label={t.readLabel(post.title)}
@@ -369,11 +370,11 @@ export function BlogPageContent({ posts }: BlogPageContentProps) {
                             {dated(post.publishedAt)}
                           </time>
                           <h3 className="jn-entry__title">
-                            <Link href={postHref(post.slug)}>{post.title}</Link>
+                            <Link prefetch={false} href={postHref(post.slug)}>{post.title}</Link>
                           </h3>
                           <p className="jn-entry__excerpt">{post.excerpt}</p>
                         </div>
-                        <Link href={postHref(post.slug)} className="jn-btn">
+                        <Link prefetch={false} href={postHref(post.slug)} className="jn-btn">
                           <span>{t.read}</span>
                         </Link>
                       </li>
@@ -393,6 +394,7 @@ export function BlogPageContent({ posts }: BlogPageContentProps) {
                       className={`jn-gallery__card jn-gallery__card--${index + 1}`}
                     >
                       <Link
+                        prefetch={false}
                         href={postHref(post.slug)}
                         className="jn-gallery__frame"
                         aria-label={t.readLabel(post.title)}
@@ -409,7 +411,7 @@ export function BlogPageContent({ posts }: BlogPageContentProps) {
                           {String(index + 1 + CONTENTS_COUNT).padStart(2, "0")}
                         </span>
                         <h3>
-                          <Link href={postHref(post.slug)}>{post.title}</Link>
+                          <Link prefetch={false} href={postHref(post.slug)}>{post.title}</Link>
                         </h3>
                       </div>
                     </article>
@@ -426,6 +428,7 @@ export function BlogPageContent({ posts }: BlogPageContentProps) {
                       className={`jn-opening jn-opening--${index + 1}`}
                     >
                       <Link
+                        prefetch={false}
                         href={postHref(post.slug)}
                         className="jn-opening__frame"
                         aria-label={t.readLabel(post.title)}
@@ -442,10 +445,10 @@ export function BlogPageContent({ posts }: BlogPageContentProps) {
                           {dated(post.publishedAt)}
                         </span>
                         <h3>
-                          <Link href={postHref(post.slug)}>{post.title}</Link>
+                          <Link prefetch={false} href={postHref(post.slug)}>{post.title}</Link>
                         </h3>
                         <p className="jn-meta-copy">{post.excerpt}</p>
-                        <Link href={postHref(post.slug)} className="jn-link">
+                        <Link prefetch={false} href={postHref(post.slug)} className="jn-link">
                           {t.openNote}
                         </Link>
                       </div>
@@ -520,6 +523,7 @@ export function BlogPageContent({ posts }: BlogPageContentProps) {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <Link
+                    prefetch={false}
                     href={postHref(post.slug)}
                     className="jn-archive__thumb"
                     aria-label={t.readLabel(post.title)}
@@ -536,11 +540,11 @@ export function BlogPageContent({ posts }: BlogPageContentProps) {
                       {dated(post.publishedAt)}
                     </time>
                     <h3>
-                      <Link href={postHref(post.slug)}>{post.title}</Link>
+                      <Link prefetch={false} href={postHref(post.slug)}>{post.title}</Link>
                     </h3>
                     <p>{post.excerpt}</p>
                   </div>
-                  <Link href={postHref(post.slug)} className="jn-btn">
+                  <Link prefetch={false} href={postHref(post.slug)} className="jn-btn">
                     <span>{t.read}</span>
                   </Link>
                 </li>

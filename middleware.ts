@@ -95,6 +95,10 @@ function withHtmlMustRevalidate(response: NextResponse): NextResponse {
   const deployId = resolveDeployId();
   if (deployId !== "dev") {
     response.headers.set("X-Hathor-Deploy", deployId);
+    // Let the page compare its build to the public HTML response without a second request.
+    if (/^[A-Za-z0-9_-]{1,12}$/.test(deployId)) {
+      response.headers.append("Server-Timing", `hathor-deploy;desc="${deployId}"`);
+    }
   }
   return response;
 }

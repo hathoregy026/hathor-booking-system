@@ -216,6 +216,18 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Reuse public fonts across pages without pinning unversioned files indefinitely.
+        source: "/fonts/:path*.woff2",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: process.env.NODE_ENV === "production"
+              ? "public, max-age=86400, must-revalidate"
+              : "no-store",
+          },
+        ],
+      },
+      {
         // Branding can change in place — never pin forever or browsers keep old glyphs forever.
         source: "/branding/:path*",
         headers: [

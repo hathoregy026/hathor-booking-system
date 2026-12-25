@@ -40,7 +40,7 @@ async function fetchLiveDeployId(pageDeployId: string): Promise<string | null> {
 /**
  * Keeps long-lived tabs on the current production build.
  *
- * The inline boot script already checks once on every full page load, so this
+ * The inline boot script checks the response marker or the live endpoint, so this
  * only re-checks when a tab comes back into view (throttled). A mismatch
  * reloads the page — hashed chunks and must-revalidate HTML make that enough,
  * so browser caches and storage are left alone.
