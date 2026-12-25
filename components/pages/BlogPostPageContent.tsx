@@ -208,7 +208,7 @@ export function BlogPostPageContent({
                     <a className="ar-link" href="#article">
                       {t.read}
                     </a>
-                    <Link className="ar-link" href={localHref("/blogs")}>
+                    <Link prefetch={false} className="ar-link" href={localHref("/blogs")}>
                       {t.allDispatches}
                     </Link>
                   </nav>
@@ -389,7 +389,7 @@ export function BlogPostPageContent({
                   <span className="ar-further__num ar-edit">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <Link href={blogPostHref(item.slug, locale)} className="ar-further__thumb">
+                  <Link prefetch={false} href={blogPostHref(item.slug, locale)} className="ar-further__thumb">
                     <ArticleMedia
                       slot={relatedImages[item.slug] ?? getBlogHeroImageName(item.slug)}
                       alt={t.slotAlt(relatedImages[item.slug] ?? getBlogHeroImageName(item.slug))}
@@ -399,7 +399,7 @@ export function BlogPostPageContent({
                     />
                   </Link>
                   <h3 className="ar-further__title">
-                    <Link href={blogPostHref(item.slug, locale)}>{item.title}</Link>
+                    <Link prefetch={false} href={blogPostHref(item.slug, locale)}>{item.title}</Link>
                   </h3>
                   <time className="ar-meta" dateTime={item.publishedAt}>
                     {formatBlogPublishedDate(item.publishedAt, t.dateLocale)}

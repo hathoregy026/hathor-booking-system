@@ -384,7 +384,7 @@ export function HomeThreePageContent({
                   <Panel className="h3-open" label={t.open.label}>
                     <nav className="h3-open__nav" aria-label={t.open.navLabel}>
                       {t.open.nav.map((item) => (
-                        <Link key={item.href} href={localHref(item.href)}>
+                        <Link prefetch={false} key={item.href} href={localHref(item.href)}>
                           {item.label}
                         </Link>
                       ))}
@@ -705,11 +705,11 @@ export function HomeThreePageContent({
                                   {m.sites.map((s) => (
                                     <li key={s.name}>
                                       <p className="h3-berth__site">
-                                        <Link href={localHref(s.href)}>{s.name}</Link>
+                                        <Link prefetch={false} href={localHref(s.href)}>{s.name}</Link>
                                         <em>{s.era}</em>
                                       </p>
                                       <p className="h3-berth__blurb">{s.note}</p>
-                                      <Link href={localHref(s.href)} className="h3-berth__more">
+                                      <Link prefetch={false} href={localHref(s.href)} className="h3-berth__more">
                                         {t.chart.readMore}
                                         <span className="sr-only"> — {s.name}</span>
                                       </Link>
@@ -765,7 +765,7 @@ export function HomeThreePageContent({
                     <div className="h3-projects__aside">
                       <p className="h3-kicker">{t.voyages.kicker}</p>
                       <p className="h3-support">{t.voyages.support}</p>
-                      <Link className="h3-text-link" href={localHref("/voyages")}>
+                      <Link prefetch={false} className="h3-text-link" href={localHref("/voyages")}>
                         {t.voyages.link}
                       </Link>
                     </div>
@@ -857,7 +857,7 @@ export function HomeThreePageContent({
                           <span>{t.suites.copy[0]}</span>{" "}
                           <span>{t.suites.copy[1]}</span>
                         </p>
-                        <Link className="h3-text-link" href={localHref("/suites")}>
+                        <Link prefetch={false} className="h3-text-link" href={localHref("/suites")}>
                           {t.suites.link}
                         </Link>
                       </div>
@@ -917,7 +917,7 @@ export function HomeThreePageContent({
                     />
                     <nav className="h3-images__list" aria-label={t.experiences.navLabel}>
                       {t.experiences.explore.map((item) => (
-                        <Link key={item.href} href={localHref(item.href)}>
+                        <Link prefetch={false} key={item.href} href={localHref(item.href)}>
                           {item.label}
                         </Link>
                       ))}

@@ -67,9 +67,9 @@ export function CruisesIntroHero() {
             <Scene className="cr-intro__copy" aria-label={t.scene}>
               <nav className="cr-intro__nav" aria-label={t.nav}>
                 <a href="#cruises-listing">{t.links.cruises}</a>
-                <Link href={localHref("/voyages")}>{t.links.voyages}</Link>
-                <Link href={localHref("/suites")}>{t.links.suites}</Link>
-                <Link href={localHref("/contact")}>{t.links.contact}</Link>
+                <Link prefetch={false} href={localHref("/voyages")}>{t.links.voyages}</Link>
+                <Link prefetch={false} href={localHref("/suites")}>{t.links.suites}</Link>
+                <Link prefetch={false} href={localHref("/contact")}>{t.links.contact}</Link>
               </nav>
 
               <div className="cr-intro__inner">

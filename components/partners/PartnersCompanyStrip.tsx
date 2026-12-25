@@ -215,7 +215,7 @@ export function PartnersCompanyStrip({
         </div>
 
         <div className="partners-company__cta">
-          <Link href={ctaHref} className="pn-btn">
+          <Link prefetch={false} href={ctaHref} className="pn-btn">
             <span>{copy.hrefLabel}</span>
           </Link>
         </div>

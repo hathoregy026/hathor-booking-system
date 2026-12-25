@@ -146,7 +146,7 @@ export function ContactPageContent() {
                   <a href="#write">{t.nav.write}</a>
                   <a href="#channels">{t.nav.reach}</a>
                   <a href="#hours">{t.nav.hours}</a>
-                  <Link href={localHref("/cruises-list")}>{t.nav.cruises}</Link>
+                  <Link prefetch={false} href={localHref("/cruises-list")}>{t.nav.cruises}</Link>
                 </nav>
 
                 <div className="ce-intro__inner">
